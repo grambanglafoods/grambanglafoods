@@ -3,25 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GramBangla Foods | Sapaghar, Naogaon</title>
+  <title>GramBangla Foods | ঘরের বাজার • Sapaghar, Naogaon</title>
+  <!-- Firebase Compat SDK: সব ব্রাউজারে নির্ভুলভাবে রান করার জন্য -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
   <style>
     :root {
-      --bg: #f4f7f4;
-      --card: #ffffff;
+      --bg: #f6f8f6;
+      --surface: #ffffff;
       --primary: #14532d;
-      --primary-2: #166534;
+      --primary-hover: #0f3f22;
       --accent: #ea580c;
-      --accent-dark: #c2410c;
+      --accent-hover: #c2410c;
       --danger: #dc2626;
       --text: #0f172a;
       --muted: #475569;
       --border: #e2e8f0;
-      --shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
     }
 
     * {
       box-sizing: border-box;
-      -webkit-tap-highlight-color: rgba(22, 101, 52, 0.16);
+      -webkit-tap-highlight-color: rgba(20, 83, 45, 0.15);
     }
 
     body {
@@ -33,10 +36,7 @@
       touch-action: manipulation;
     }
 
-    button,
-    input,
-    select,
-    textarea {
+    button, input, select, textarea {
       font: inherit;
       touch-action: manipulation;
     }
@@ -45,59 +45,43 @@
       cursor: pointer;
       border: none;
       border-radius: 10px;
-      padding: 11px 15px;
+      padding: 11px 16px;
       min-height: 44px;
       font-weight: 600;
-      transition: transform 0.08s ease, background 0.15s ease, opacity 0.15s ease;
+      transition: transform 0.08s ease, background 0.15s ease;
     }
 
-    button:active {
-      transform: scale(0.98);
+    button:active { transform: scale(0.98); }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover { background: var(--accent-hover); }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: #fef2f2; color: var(--danger); border: 1px solid #fecaca; }
+
+    /* Top Announcement Bar */
+    .top-strip {
+      background: #0f172a;
+      color: #f8fafc;
+      text-align: center;
+      font-size: 0.78rem;
+      padding: 6px 12px;
     }
 
-    .btn-primary {
-      background: var(--primary-2);
-      color: #fff;
-    }
-
-    .btn-primary:hover {
-      background: var(--primary);
-    }
-
-    .btn-accent {
-      background: var(--accent);
-      color: #fff;
-    }
-
-    .btn-accent:hover {
-      background: var(--accent-dark);
-    }
-
-    .btn-danger {
-      background: #fef2f2;
-      color: var(--danger);
-      border: 1px solid #fecaca;
-    }
-
-    .btn-outline {
-      background: #fff;
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    /* Header & Three-Dot Menu */
+    /* Sticky Header */
     header {
       position: sticky;
       top: 0;
-      z-index: 40;
-      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      z-index: 100;
+      background: linear-gradient(135deg, #14532d 0%, #166534 100%);
       color: #fff;
       padding: 12px 16px;
-      box-shadow: 0 4px 14px rgba(20, 83, 45, 0.22);
+      box-shadow: 0 4px 16px rgba(20, 83, 45, 0.24);
     }
 
-    .header-inner {
-      max-width: 1080px;
+    .header-wrap {
+      max-width: 1120px;
       margin: 0 auto;
       display: flex;
       align-items: center;
@@ -106,122 +90,107 @@
       position: relative;
     }
 
-    .brand h1 {
-      margin: 0;
-      font-size: 1.2rem;
-      letter-spacing: 0.2px;
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
 
-    .brand p {
-      margin: 2px 0 0;
-      font-size: 0.78rem;
-      opacity: 0.92;
+    .logo-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: #fff;
+      color: var(--primary);
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      font-size: 1rem;
+      flex-shrink: 0;
     }
 
-    .header-right {
+    .brand h1 { margin: 0; font-size: 1.15rem; line-height: 1.2; }
+    .brand p { margin: 2px 0 0; font-size: 0.76rem; opacity: 0.9; }
+
+    .header-actions {
       display: flex;
       align-items: center;
       gap: 8px;
     }
 
-    .status-pill {
+    .pill {
       font-size: 0.72rem;
-      background: rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.16);
       padding: 6px 10px;
       border-radius: 999px;
-      white-space: nowrap;
-    }
-
-    .user-chip {
-      font-size: 0.75rem;
-      background: rgba(255, 255, 255, 0.14);
-      padding: 6px 10px;
-      border-radius: 999px;
-      max-width: 120px;
-      overflow: hidden;
-      text-overflow: ellipsis;
       white-space: nowrap;
     }
 
     .dots-btn {
-      background: rgba(255, 255, 255, 0.16);
-      color: #fff;
       width: 44px;
       height: 44px;
       padding: 0;
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      font-size: 1.3rem;
       display: grid;
       place-items: center;
-      font-size: 1.25rem;
-      border-radius: 10px;
     }
 
     .dots-menu {
       display: none;
       position: absolute;
-      top: 52px;
+      top: 54px;
       right: 0;
-      width: 225px;
+      width: 230px;
       background: #fff;
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 12px;
-      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.2);
       padding: 6px;
-      z-index: 50;
+      z-index: 200;
     }
 
-    .dots-menu.open {
-      display: block;
-    }
+    .dots-menu.open { display: block; }
 
     .dots-menu button {
       width: 100%;
       text-align: left;
       background: transparent;
       color: var(--text);
-      border-radius: 8px;
       padding: 10px 12px;
       min-height: 40px;
       font-weight: 500;
     }
 
-    .dots-menu button:hover {
-      background: var(--bg);
+    .dots-menu button:hover { background: var(--bg); }
+
+    /* Main Container */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px;
     }
 
-    /* Hero / Ghore Bazar Banner */
+    /* Hero Banner */
     .hero {
       background: linear-gradient(120deg, #ecfdf5 0%, #fff7ed 100%);
-      border: 1px solid #d1fae5;
+      border: 1px solid #bbf7d0;
       border-radius: 16px;
-      padding: 18px;
+      padding: 20px;
       margin-bottom: 16px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 14px;
     }
 
-    .hero h2 {
-      margin: 0 0 4px;
-      font-size: 1.15rem;
-      color: var(--primary);
-    }
+    .hero h2 { margin: 0 0 4px; font-size: 1.2rem; color: var(--primary); }
+    .hero p { margin: 0; color: var(--muted); font-size: 0.9rem; }
 
-    .hero p {
-      margin: 0;
-      font-size: 0.9rem;
-      color: var(--muted);
-    }
-
-    .container {
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: 16px;
-    }
-
-    /* Tabs & Category Filter */
+    /* Navigation Tabs */
     .nav-tabs {
       display: flex;
       gap: 8px;
@@ -238,30 +207,27 @@
     }
 
     .nav-tab.active {
-      background: var(--primary-2);
+      background: var(--primary);
       color: #fff;
-      border-color: var(--primary-2);
+      border-color: var(--primary);
     }
 
+    /* Filter Bar */
     .toolbar {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      margin-bottom: 16px;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
     }
 
-    .cat-pills {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .cat-pills { display: flex; flex-wrap: wrap; gap: 8px; }
 
     .cat-pill {
-      padding: 8px 13px;
-      min-height: 38px;
-      font-size: 0.85rem;
+      padding: 7px 13px;
+      min-height: 36px;
+      font-size: 0.84rem;
       border-radius: 999px;
       background: #fff;
       color: var(--muted);
@@ -274,36 +240,23 @@
       border-color: var(--accent);
     }
 
-    .search-box {
-      max-width: 260px;
-      width: 100%;
-    }
+    .search-box { max-width: 260px; width: 100%; }
 
-    .panel {
-      display: none;
-    }
-
-    .panel.active {
-      display: block;
-    }
+    .panel { display: none; }
+    .panel.active { display: block; }
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
       gap: 14px;
     }
 
     .card {
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 15px;
+      padding: 16px;
       box-shadow: var(--shadow);
-    }
-
-    .card h3 {
-      margin: 4px 0 6px;
-      font-size: 1.06rem;
     }
 
     .badge-cat {
@@ -312,36 +265,17 @@
       background: #f0fdf4;
       color: var(--primary);
       border: 1px solid #bbf7d0;
-      padding: 2px 8px;
+      padding: 2px 9px;
       border-radius: 999px;
       font-weight: 600;
     }
 
-    .price {
-      font-size: 1.12rem;
-      font-weight: 700;
-      color: var(--accent);
-      margin: 8px 0 12px;
-    }
+    .card h3 { margin: 6px 0 4px; font-size: 1.05rem; }
+    .price { font-size: 1.15rem; font-weight: 700; color: var(--accent); margin: 8px 0 12px; }
 
-    .card-actions {
-      display: flex;
-      gap: 8px;
-    }
+    .form-row { display: grid; gap: 10px; margin-bottom: 12px; }
 
-    .card-actions .add-to-cart-btn {
-      flex: 1;
-    }
-
-    .form-row {
-      display: grid;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    input,
-    select,
-    textarea {
+    input, select, textarea {
       width: 100%;
       padding: 11px 12px;
       border: 1px solid var(--border);
@@ -354,98 +288,85 @@
       border-bottom: 1px solid var(--border);
       padding: 11px 0;
     }
+    .order-item:last-child { border-bottom: none; }
 
-    .order-item:last-child {
-      border-bottom: none;
-    }
+    .empty { color: var(--muted); text-align: center; padding: 24px 12px; }
 
-    .empty {
-      color: var(--muted);
-      text-align: center;
-      padding: 24px 12px;
-    }
+    .auth-box { max-width: 440px; margin: 0 auto; }
+    .auth-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
 
-    .auth-box {
-      max-width: 440px;
-      margin: 0 auto;
-    }
-
-    .auth-switch {
+    /* Trust Strip before Footer */
+    .trust-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-top: 26px;
+    }
+
+    .trust-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
     }
 
     /* Footer */
     footer {
-      margin-top: 32px;
+      margin-top: 28px;
       background: #0f172a;
       color: #e2e8f0;
-      padding: 28px 16px 18px;
+      padding: 30px 16px 20px;
     }
 
     .footer-grid {
-      max-width: 1080px;
+      max-width: 1120px;
       margin: 0 auto;
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 20px;
     }
 
-    footer h4 {
-      margin: 0 0 8px;
-      color: #fff;
-      font-size: 1rem;
-    }
-
-    footer p,
-    footer li {
-      font-size: 0.88rem;
-      color: #cbd5e1;
-      margin: 4px 0;
-    }
-
-    footer ul {
-      list-style: none;
-      padding: 0;
-      margin: 0;
-    }
+    footer h4 { margin: 0 0 8px; color: #fff; font-size: 1rem; }
+    footer p, footer li { font-size: 0.88rem; color: #cbd5e1; margin: 4px 0; }
+    footer ul { list-style: none; padding: 0; margin: 0; }
 
     .footer-bottom {
-      max-width: 1080px;
-      margin: 18px auto 0;
+      max-width: 1120px;
+      margin: 20px auto 0;
       padding-top: 14px;
-      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       gap: 10px;
-      font-size: 0.85rem;
+      font-size: 0.86rem;
       color: #94a3b8;
     }
 
-    .sad-tag {
-      color: #fdba74;
-      font-weight: 700;
-    }
+    .sad-tag { color: #fb923c; font-weight: 700; }
   </style>
 </head>
 <body>
+  <div class="top-strip">সাপাহার, নওগাঁ থেকে সরাসরি খাঁটি ও প্রাকৃতিক ঘরের বাজার পণ্য</div>
+
   <header>
-    <div class="header-inner">
-      <div class="brand">
-        <h1>GramBangla Foods</h1>
-        <p>ঘরের বাজার • Sapaghar, Naogaon</p>
+    <div class="header-wrap">
+      <div class="logo-area">
+        <div class="logo-badge">GB</div>
+        <div class="brand">
+          <h1>GramBangla Foods</h1>
+          <p>ঘরের বাজার • Sapaghar, Naogaon</p>
+        </div>
       </div>
 
-      <div class="header-right">
-        <span id="userChip" class="user-chip">অতিথি</span>
-        <span id="dbStatus" class="status-pill">Connecting...</span>
+      <div class="header-actions">
+        <span id="userChip" class="pill">অতিথি</span>
+        <span id="dbStatus" class="pill">Connecting...</span>
         <button type="button" id="dotsBtn" class="dots-btn" aria-label="মেনু">⋮</button>
       </div>
 
-      <div id="dotsMenu" class="dots-menu" role="menu">
+      <div id="dotsMenu" class="dots-menu">
         <button type="button" data-tab="shop">🛒 পণ্যসমূহ (ঘরের বাজার)</button>
         <button type="button" data-tab="cart">🧺 কার্ট ও অর্ডার</button>
         <button type="button" data-tab="orders">📦 অর্ডারসমূহ</button>
@@ -458,13 +379,13 @@
   <div class="container">
     <div class="hero">
       <div>
-        <h2>সাপাহার, নওগাঁ থেকে সরাসরি ঘরের বাজার</h2>
-        <p>খাঁটি গুড়, মৌসুমি আম, চাল-ডাল, সরিষার তেল ও প্রাকৃতিক গ্রামীণ পণ্য সহজ অর্ডারে।</p>
+        <h2>সাপাহার, নওগাঁর খাঁটি খাদ্যপণ্য এখন এক ক্লিকে</h2>
+        <p>খেজুর গুড়, আম, আতপ ও মিনিকেট চাল, ডাল, সরিষার তেল ও মসলা সরাসরি ঘরে পৌঁছে দিন।</p>
       </div>
-      <button type="button" class="btn-accent" onclick="switchTab('shop')">বাজার শুরু করুন</button>
+      <button type="button" class="btn-accent" id="heroShopBtn">বাজার দেখুন</button>
     </div>
 
-    <div id="navTabs" class="nav-tabs" role="tablist">
+    <div id="navTabs" class="nav-tabs">
       <button type="button" class="nav-tab active" data-tab="shop">পণ্যসমূহ</button>
       <button type="button" class="nav-tab" data-tab="cart">কার্ট (<span id="cartCount">0</span>)</button>
       <button type="button" class="nav-tab" data-tab="orders">অর্ডারসমূহ</button>
@@ -487,7 +408,7 @@
       <div id="productList" class="grid"></div>
     </section>
 
-    <!-- Cart & Order Tab -->
+    <!-- Cart Tab -->
     <section id="tab-cart" class="panel">
       <div class="card">
         <h3>আপনার কার্ট</h3>
@@ -510,7 +431,7 @@
       </div>
     </section>
 
-    <!-- Sign Up / Sign In Tab -->
+    <!-- Account Tab -->
     <section id="tab-account" class="panel">
       <div class="card auth-box">
         <div class="auth-switch">
@@ -520,44 +441,42 @@
 
         <div id="currentUserBox" class="order-item" style="margin-bottom: 12px;"></div>
 
-        <!-- Sign Up Form -->
         <form id="signupForm" class="form-row">
-          <h3>নতুন অ্যাকাউন্ট তৈরি করুন (সাইন আপ)</h3>
+          <h3>নতুন অ্যাকাউন্ট (সাইন আপ)</h3>
           <input id="signupName" type="text" placeholder="আপনার নাম" required />
           <input id="signupContact" type="text" placeholder="জিমেইল অথবা মোবাইল নম্বর" required />
-          <input id="signupPassword" type="password" placeholder="পাসওয়ার্ড তৈরি করুন" required />
-          <button type="submit" class="btn-primary">সাইন আপ সম্পন্ন করুন</button>
+          <input id="signupPassword" type="password" placeholder="পাসওয়ার্ড দিন" required />
+          <button type="submit" class="btn-primary">সাইন আপ করুন</button>
         </form>
 
-        <!-- Sign In Form -->
         <form id="signinForm" class="form-row" style="display: none;">
-          <h3>অ্যাকাউন্টে প্রবেশ করুন (সাইন ইন)</h3>
+          <h3>অ্যাকাউন্টে প্রবেশ (সাইন ইন)</h3>
           <input id="signinContact" type="text" placeholder="জিমেইল অথবা মোবাইল নম্বর" required />
-          <input id="signinPassword" type="password" placeholder="আপনার পাসওয়ার্ড" required />
+          <input id="signinPassword" type="password" placeholder="পাসওয়ার্ড" required />
           <button type="submit" class="btn-accent">সাইন ইন করুন</button>
         </form>
       </div>
     </section>
 
-    <!-- Admin Add & Delete Product Tab -->
+    <!-- Admin Tab -->
     <section id="tab-admin" class="panel">
       <div class="card" style="margin-bottom: 16px;">
         <h3>নতুন পণ্য যোগ করুন</h3>
         <p style="color: var(--muted); font-size: 0.85rem; margin-top: 0;">
-          এখানে ছবির কোনো লিংক দেওয়ার প্রয়োজন নেই—শুধু পণ্যের নাম, ক্যাটাগরি, পরিমাণ/একক ও দাম দিয়ে পোস্ট করুন।
+          ছবির লিংক দেওয়ার প্রয়োজন নেই—পণ্যের নাম, ক্যাটাগরি, পরিমাণ ও দাম দিয়ে পোস্ট করুন।
         </p>
         <form id="addProductForm" class="form-row">
-          <select id="prodName" required>
-            <option value="">-- পণ্য নির্বাচন করুন বা নিচে লিখুন --</option>
+          <select id="prodName">
+            <option value="">-- তালিকা থেকে পণ্য বাছুন --</option>
             <option value="খাঁটি খেজুর গুড়">খাঁটি খেজুর গুড়</option>
             <option value="সাপাহার আম">সাপাহার আম</option>
             <option value="আতপ চাল">আতপ চাল</option>
             <option value="মিনিকেট চাল">মিনিকেট চাল</option>
             <option value="দেশি মসুর ডাল">দেশি মসুর ডাল</option>
             <option value="খাঁটি সরিষার তেল">খাঁটি সরিষার তেল</option>
-            <option value="মধু">প্রাকৃতিক মধু</option>
-            <option value="হলুদ গুঁড়ো">খাঁটি হলুদ গুঁড়ো</option>
-            <option value="মরিচ গুঁড়ো">খাঁটি মরিচ গুঁড়ো</option>
+            <option value="প্রাকৃতিক মধু">প্রাকৃতিক মধু</option>
+            <option value="খাঁটি হলুদ গুঁড়ো">খাঁটি হলুদ গুঁড়ো</option>
+            <option value="খাঁটি মরিচ গুঁড়ো">খাঁটি মরিচ গুঁড়ো</option>
           </select>
           <input id="prodCustomName" type="text" placeholder="অথবা নতুন পণ্যের নাম লিখুন" />
           <select id="prodCategory">
@@ -566,125 +485,117 @@
             <option value="তেল ও মসলা">তেল ও মসলা</option>
             <option value="অন্যান্য">অন্যান্য</option>
           </select>
-          <input id="prodUnit" type="text" placeholder="পরিমাণ/একক (যেমন: ১ কেজি / ৫০০ গ্রাম / ১ লিটার)" value="১ কেজি" required />
+          <input id="prodUnit" type="text" placeholder="পরিমাণ (যেমন: ১ কেজি / ৫০০ গ্রাম)" value="১ কেজি" required />
           <input id="prodPrice" type="number" min="1" step="any" placeholder="দাম (৳)" required />
           <button type="submit" class="btn-primary">পণ্য পোস্ট করুন</button>
         </form>
       </div>
 
       <div class="card">
-        <h3>পণ্য ডিলিট / পরিচালনা করুন</h3>
+        <h3>পণ্য ডিলিট / পরিচালনা</h3>
         <div id="adminProductList"></div>
       </div>
     </section>
+
+    <div class="trust-grid">
+      <div class="trust-item"><strong>১০০% খাঁটি পণ্য</strong><br/><span style="color:var(--muted);">সাপাহার ও নওগাঁর বিশ্বস্ত উৎস থেকে সংগৃহীত</span></div>
+      <div class="trust-item"><strong>সহজ ক্যাশ অন ডেলিভারি</strong><br/><span style="color:var(--muted);">পণ্য হাতে পেয়ে মূল্য পরিশোধের সুবিধা</span></div>
+      <div class="trust-item"><strong>দ্রুত কাস্টমার সাপোর্ট</strong><br/><span style="color:var(--muted);">যেকোনো প্রয়োজনে সরাসরি আমাদের ৩টি নম্বরে কল করুন</span></div>
+    </div>
   </div>
 
   <footer>
     <div class="footer-grid">
       <div>
         <h4>GramBangla Foods</h4>
-        <p>ঘরের বাজার • Sapaghar, Naogaon, Rajshahi Division, Bangladesh</p>
-        <p>তাজা ও মানসম্মত গ্রামীণ খাদ্যপণ্য সরাসরি আপনার দরজায়।</p>
+        <p>ঘরের বাজার • Sapaghar, Naogaon, Rajshahi, Bangladesh</p>
+        <p>গ্রামীণ ঐতিহ্য ও বিশুদ্ধ খাদ্যপণ্যের নির্ভরযোগ্য অনলাইন বাজার।</p>
       </div>
-
       <div>
         <h4>যোগাযোগ (৩ জন)</h4>
         <ul>
-          <li>📞 যোগাযোগ ১: <span id="contact1">01700-000001</span></li>
-          <li>📞 যোগাযোগ ২: <span id="contact2">01700-000002</span></li>
-          <li>📞 যোগাযোগ ৩: <span id="contact3">01700-000003</span></li>
+          <li>📞 নম্বর ১: <span id="contact1">01700-000001</span></li>
+          <li>📞 নম্বর ২: <span id="contact2">01700-000002</span></li>
+          <li>📞 নম্বর ৩: <span id="contact3">01700-000003</span></li>
           <li>✉️ জিমেইল: <span id="founderEmail">grambanglafoods@gmail.com</span></li>
         </ul>
       </div>
-
       <div>
-        <h4>দ্রুত লিংক</h4>
+        <h4>মেনু</h4>
         <ul>
-          <li><a href="#top" onclick="switchTab('shop'); return false;" style="color:#cbd5e1;">পণ্যসমূহ</a></li>
-          <li><a href="#top" onclick="switchTab('cart'); return false;" style="color:#cbd5e1;">কার্ট ও অর্ডার</a></li>
-          <li><a href="#top" onclick="switchTab('account'); return false;" style="color:#cbd5e1;">সাইন আপ / সাইন ইন</a></li>
+          <li><a href="#" data-tab-link="shop" style="color:#cbd5e1;">পণ্যসমূহ</a></li>
+          <li><a href="#" data-tab-link="cart" style="color:#cbd5e1;">কার্ট ও অর্ডার</a></li>
+          <li><a href="#" data-tab-link="account" style="color:#cbd5e1;">সাইন আপ / সাইন ইন</a></li>
         </ul>
       </div>
     </div>
-
     <div class="footer-bottom">
       <span>© <span id="year"></span> GramBangla Foods. সর্বস্বত্ব সংরক্ষিত।</span>
       <span>Founder: <span class="sad-tag">SAD</span></span>
     </div>
   </footer>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-    import {
-      getFirestore,
-      collection,
-      addDoc,
-      deleteDoc,
-      doc,
-      onSnapshot,
-      query,
-      orderBy
-    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+  <script>
+    (function () {
+      var firebaseConfig = {
+        apiKey: "AIzaSyCQhllTW2lHZh6oMHC22Jyzw5ZTUUKL1VA",
+        authDomain: "grambanglafoods-42156.firebaseapp.com",
+        projectId: "grambanglafoods-42156",
+        storageBucket: "grambanglafoods-42156.firebasestorage.app",
+        messagingSenderId: "2936943077",
+        appId: "1:2936943077:web:896f73d34bbbe8e4faff0c",
+        measurementId: "G-T3C7SHY1H2"
+      };
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyCQhllTW2lHZh6oMHC22Jyzw5ZTUUKL1VA",
-      authDomain: "grambanglafoods-42156.firebaseapp.com",
-      projectId: "grambanglafoods-42156",
-      storageBucket: "grambanglafoods-42156.firebasestorage.app",
-      messagingSenderId: "2936943077",
-      appId: "1:2936943077:web:896f73d34bbbe8e4faff0c",
-      measurementId: "G-T3C7SHY1H2"
-    };
+      var CONTACT_INFO = {
+        phone1: "01700-000001",
+        phone2: "01700-000002",
+        phone3: "01700-000003",
+        email: "grambanglafoods@gmail.com"
+      };
 
-    // প্রয়োজনে নিচের ৩টি নম্বর ও জিমেইল আপনার আসল তথ্য দিয়ে বদলে নিন
-    const CONTACT_INFO = {
-      phone1: "01799013270",
-      phone2: "01799069636",
-      phone3: "01774093163",
-      email: "grambanglafoods@gmail2029.com"
-    };
+      document.getElementById("contact1").textContent = CONTACT_INFO.phone1;
+      document.getElementById("contact2").textContent = CONTACT_INFO.phone2;
+      document.getElementById("contact3").textContent = CONTACT_INFO.phone3;
+      document.getElementById("founderEmail").textContent = CONTACT_INFO.email;
+      document.getElementById("year").textContent = new Date().getFullYear();
 
-    document.getElementById("contact1").textContent = CONTACT_INFO.phone1;
-    document.getElementById("contact2").textContent = CONTACT_INFO.phone2;
-    document.getElementById("contact3").textContent = CONTACT_INFO.phone3;
-    document.getElementById("founderEmail").textContent = CONTACT_INFO.email;
-    document.getElementById("year").textContent = new Date().getFullYear();
+      var KEYS = {
+        products: "gbf_products_v3",
+        orders: "gbf_orders_v3",
+        users: "gbf_users_v2",
+        currentUser: "gbf_user_v2"
+      };
 
-    const STORAGE_KEYS = {
-      products: "gbf_products_v2",
-      orders: "gbf_orders_v2",
-      users: "gbf_users_v1",
-      currentUser: "gbf_current_user_v1"
-    };
+      var defaultProducts = [
+        { id: "p1", name: "খাঁটি খেজুর গুড়", category: "ফল ও গুড়", price: 320, unit: "১ কেজি", createdAt: 1700000009 },
+        { id: "p2", name: "সাপাহার আম", category: "ফল ও গুড়", price: 180, unit: "১ কেজি", createdAt: 1700000008 },
+        { id: "p3", name: "মিনিকেট চাল", category: "চাল ও ডাল", price: 72, unit: "১ কেজি", createdAt: 1700000007 },
+        { id: "p4", name: "আতপ চাল", category: "চাল ও ডাল", price: 65, unit: "১ কেজি", createdAt: 1700000006 },
+        { id: "p5", name: "দেশি মসুর ডাল", category: "চাল ও ডাল", price: 145, unit: "১ কেজি", createdAt: 1700000005 },
+        { id: "p6", name: "খাঁটি সরিষার তেল", category: "তেল ও মসলা", price: 240, unit: "১ লিটার", createdAt: 1700000004 },
+        { id: "p7", name: "খাঁটি হলুদ গুঁড়ো", category: "তেল ও মসলা", price: 90, unit: "২৫০ গ্রাম", createdAt: 1700000003 },
+        { id: "p8", name: "খাঁটি মরিচ গুঁড়ো", category: "তেল ও মসলা", price: 110, unit: "২৫০ গ্রাম", createdAt: 1700000002 },
+        { id: "p9", name: "প্রাকৃতিক মধু", category: "অন্যান্য", price: 650, unit: "৫০০ গ্রাম", createdAt: 1700000001 }
+      ];
 
-    const defaultProducts = [
-      { id: "p1", name: "খাঁটি খেজুর গুড়", category: "ফল ও গুড়", price: 320, unit: "১ কেজি", createdAt: 1700000009 },
-      { id: "p2", name: "সাপাহার আম", category: "ফল ও গুড়", price: 180, unit: "১ কেজি", createdAt: 1700000008 },
-      { id: "p3", name: "মিনিকেট চাল", category: "চাল ও ডাল", price: 72, unit: "১ কেজি", createdAt: 1700000007 },
-      { id: "p4", name: "আতপ চাল", category: "চাল ও ডাল", price: 65, unit: "১ কেজি", createdAt: 1700000006 },
-      { id: "p5", name: "দেশি মসুর ডাল", category: "চাল ও ডাল", price: 145, unit: "১ কেজি", createdAt: 1700000005 },
-      { id: "p6", name: "খাঁটি সরিষার তেল", category: "তেল ও মসলা", price: 240, unit: "১ লিটার", createdAt: 1700000004 },
-      { id: "p7", name: "হলুদ গুঁড়ো", category: "তেল ও মসলা", price: 90, unit: "২৫০ গ্রাম", createdAt: 1700000003 },
-      { id: "p8", name: "মরিচ গুঁড়ো", category: "তেল ও মসলা", price: 110, unit: "২৫০ গ্রাম", createdAt: 1700000002 },
-      { id: "p9", name: "প্রাকৃতিক মধু", category: "অন্যান্য", price: 650, unit: "৫০০ গ্রাম", createdAt: 1700000001 }
-    ];
+      function readStore(key, fallback) {
+        try {
+          var raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
 
-    let products = JSON.parse(localStorage.getItem(STORAGE_KEYS.products) || "null") || defaultProducts;
-    let orders = JSON.parse(localStorage.getItem(STORAGE_KEYS.orders) || "[]");
-    let users = JSON.parse(localStorage.getItem(STORAGE_KEYS.users) || "[]");
-    let currentUser = JSON.parse(localStorage.getItem(STORAGE_KEYS.currentUser) || "null");
-    let cart = [];
-    let selectedCategory = "সব";
-    let searchText = "";
-    let db = null;
-    let firestoreReady = false;
+      var products = readStore(KEYS.products, null) || defaultProducts;
+      var orders = readStore(KEYS.orders, []);
+      var users = readStore(KEYS.users, []);
+      var currentUser = readStore(KEYS.currentUser, null);
+      var cart = [];
+      var selectedCategory = "সব";
+      var searchText = "";
+      var db = null;
 
-    const statusEl = document.getElementById("dbStatus");
-    const dotsMenu = document.getElementById("dotsMenu");
-
-    function saveLocal() {
-      localStorage.setItem(STORAGE_KEYS.products, JSON.stringify(products));
-      localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(orders));
-      localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(users));
-      localStorage.setItem(STORAGE_KEYS.currentUser, JSON.stringify(currentUser));
-   
+      var statusEl = document.getElementById("dbStatus");
+      var dotsMenu = document.getElementById("dotsMen
