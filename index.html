@@ -1,102 +1,165 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="bn" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GramBangla Foods | ঘরের বাজার • Sapaghar, Naogaon</title>
+  <title>GramBangla Foods | গ্রামবাংলা ফুডস • Sapaghar, Naogaon</title>
   <link rel="stylesheet" href="style.css" />
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
 </head>
 <body id="top">
-  <div id="topStrip" class="top-strip">সাপাহার, নওগাঁ থেকে সরাসরি খাঁটি ও প্রাকৃতিক ঘরের বাজার পণ্য</div>
+  <!-- Top Green Strip -->
+  <div id="topStrip" class="top-strip">🌿 ১০০% প্রাকৃতিক পণ্য | সরাসরি সাপাহার, নওগাঁ থেকে সরবরাহকৃত</div>
 
-  <header>
+  <!-- Hotline Bar -->
+  <div class="hotline-bar">
+    <span>হটলাইন:</span>
+    <a id="hotlineLink1" href="tel:+8801799013270">📞 01799-013270</a>
+    <span class="divider">|</span>
+    <a id="hotlineLink2" href="tel:+8801799069636">📞 01799-069636</a>
+    <span class="divider">|</span>
+    <a id="hotlineLink3" href="tel:+8801774093163">📞 01774-093163</a>
+  </div>
+
+  <!-- Sticky Main Header -->
+  <header class="main-header">
     <div class="header-wrap">
-      <div class="logo-area">
-        <div class="logo-badge">GB</div>
-        <div class="brand">
-          <h1>GramBangla Foods</h1>
-          <p>ঘরের বাজার • Sapaghar, Naogaon</p>
-        </div>
+      <button type="button" id="menuToggleBtn" class="icon-btn" aria-label="মেনু">☰</button>
+
+      <a href="#top" class="brand-logo" data-go="home">
+        <span class="leaf-mark">🍃</span>
+        <span>গ্রামবাংলা</span>
+      </a>
+
+      <div class="header-search">
+        <span class="search-icon">🔍</span>
+        <input id="searchInput" type="search" placeholder="পণ্য খুঁজুন..." />
       </div>
 
       <div class="header-actions">
-        <span id="userChip" class="pill">অতিথি</span>
-        <span id="dbStatus" class="pill">Connecting...</span>
-        <button type="button" id="dotsBtn" class="dots-btn" aria-label="মেনু">⋮</button>
+        <button type="button" id="themeToggleBtn" class="icon-btn" aria-label="থিম বদলান">🌙</button>
+        <button type="button" id="headerCartBtn" class="cart-btn" data-go="cart">
+          🧺
+          <span id="cartCount" class="cart-badge">0</span>
+        </button>
+        <button type="button" id="dotsBtn" class="icon-btn" aria-label="আরও অপশন">⋮</button>
       </div>
 
+      <!-- Drawer / Dropdown Menu -->
       <div id="dotsMenu" class="dots-menu">
-        <button type="button" data-go="shop">🛒 পণ্যসমূহ (ঘরের বাজার)</button>
+        <div class="menu-meta">
+          <strong id="userChip">অতিথি</strong>
+          <span id="dbStatus" class="status-pill">Connecting...</span>
+        </div>
+        <button type="button" data-go="home">🏠 হোম</button>
         <button type="button" data-go="cart">🧺 কার্ট ও অর্ডার</button>
         <button type="button" data-go="orders">📦 অর্ডারসমূহ</button>
         <button type="button" data-go="account">🔐 সাইন আপ / সাইন ইন</button>
-        <button type="button" data-go="admin">➕ নতুন পণ্য যোগ ও ডিলিট</button>
+        <button type="button" data-go="admin">➕ পণ্য যোগ ও ডিলিট (অ্যাডমিন)</button>
         <button type="button" data-go="settings">⚙️ সেটিংস</button>
       </div>
     </div>
   </header>
 
-  <div class="container" id="mainWorkspace">
-    <div class="hero">
-      <div>
-        <h2>সাপাহার, নওগাঁর খাঁটি খাদ্যপণ্য এখন এক ক্লিকে</h2>
-        <p>খেজুর গুড়, আম, আতপ ও মিনিকেট চাল, ডাল, সরিষার তেল ও মসলা সরাসরি ঘরে পৌঁছে দিন।</p>
-      </div>
-      <button type="button" class="btn-accent" id="heroShopBtn">বাজার দেখুন</button>
-    </div>
-
-    <div id="navTabs" class="nav-tabs">
-      <button type="button" class="nav-tab active" data-go="shop">পণ্যসমূহ</button>
-      <button type="button" class="nav-tab" data-go="cart">কার্ট (<span id="cartCount">0</span>)</button>
-      <button type="button" class="nav-tab" data-go="orders">অর্ডারসমূহ</button>
-      <button type="button" class="nav-tab" data-go="account">সাইন আপ / সাইন ইন</button>
-      <button type="button" class="nav-tab" data-go="admin">পণ্য যোগ ও ডিলিট</button>
-      <button type="button" class="nav-tab" data-go="settings">সেটিংস</button>
-    </div>
-
-    <!-- Shop Tab -->
-    <section id="tab-shop" class="panel active">
-      <div class="toolbar">
-        <div id="categoryPills" class="cat-pills">
-          <button type="button" class="cat-pill active" data-cat="সব">সব পণ্য</button>
-          <button type="button" class="cat-pill" data-cat="ফল ও গুড়">ফল ও গুড়</button>
-          <button type="button" class="cat-pill" data-cat="চাল ও ডাল">চাল ও ডাল</button>
-          <button type="button" class="cat-pill" data-cat="তেল ও মসলা">তেল ও মসলা</button>
-          <button type="button" class="cat-pill" data-cat="অন্যান্য">অন্যান্য</button>
+  <main class="container" id="mainWorkspace">
+    <!-- Hero Banner -->
+    <section id="tab-home" class="panel active">
+      <div class="hero-card">
+        <div class="hero-overlay">
+          <h2>গ্রামবাংলা ফুডস</h2>
+          <p>সাপাহার, নওগাঁর খাঁটি গ্রাম থেকে সংগৃহীত মানসম্মত খাদ্যপণ্য</p>
+          <span class="location-pill">📍 সাপাহার, নওগাঁ</span>
         </div>
-        <input id="searchInput" class="search-box" type="search" placeholder="পণ্য খুঁজুন..." />
       </div>
-      <div id="productList" class="grid"></div>
+
+      <!-- Category Grid (8 Categories from Screenshot) -->
+      <div class="section-head">
+        <h3 class="section-title">পণ্য ক্যাটাগরি</h3>
+        <button type="button" id="resetCatBtn" class="link-btn">সব দেখুন</button>
+      </div>
+
+      <div id="categoryGrid" class="cat-grid">
+        <button type="button" class="cat-card active" data-cat="সব">
+          <span class="cat-emoji">🧺</span>
+          <span>সব পণ্য</span>
+        </button>
+        <button type="button" class="cat-card" data-cat="চাউল">
+          <span class="cat-emoji">🍚</span>
+          <span>চাউল</span>
+        </button>
+        <button type="button" class="cat-card" data-cat="গম">
+          <span class="cat-emoji">🌾</span>
+          <span>গম</span>
+        </button>
+        <button type="button" class="cat-card" data-cat="ভুট্টা">
+          <span class="cat-emoji">🌽</span>
+          <span>ভুট্টা</span>
+        </button>
+        <button type="button" class="cat-card" data-cat="সরিষা তেল">
+          <span class="cat-emoji">🫙</span>
+          <span>সরিষা তেল</span>
+        </button>
+        <button type="button" class="cat-card" data-cat="আম">
+          <span class="cat-emoji">🥭</span>
+          <span>আম</span>
+        </button>
+        <button type="button" class="cat-card" data-cat="লিচু">
+          <span class="cat-emoji">🍒</span>
+          <span>লিচু</span>
+        </button>
+        <button type="button" class="cat-card" data-cat="বরই">
+          <span class="cat-emoji">🍏</span>
+          <span>বরই</span>
+        </button>
+        <button type="button" class="cat-card" data-cat="খেজুর">
+          <span class="cat-emoji">🌴</span>
+          <span>খেজুর</span>
+        </button>
+      </div>
+
+      <!-- Products Section -->
+      <div class="section-head" style="margin-top: 22px;">
+        <h3 id="productsHeading" class="section-title">আমাদের পণ্যসমূহ</h3>
+        <button type="button" id="openAdminTopBtn" class="btn-add-pill">+ পণ্য যোগ করুন</button>
+      </div>
+
+      <div id="productList" class="product-grid"></div>
     </section>
 
-    <!-- Cart Tab -->
+    <!-- Cart & Checkout Tab -->
     <section id="tab-cart" class="panel">
       <div class="card">
-        <h3>আপনার কার্ট</h3>
+        <div class="section-head">
+          <h3 class="section-title">আপনার কার্ট ও অর্ডার</h3>
+          <button type="button" class="btn-outline" data-go="home">← কেনাকাটা চালিয়ে যান</button>
+        </div>
         <div id="cartItems"></div>
-        <div id="cartSubtotal" class="sub-summary">সাবটোটাল: ৳0</div>
-        <div id="cartDelivery" class="sub-summary">ডেলিভারি চার্জ: ৳0</div>
-        <div id="cartTotal" class="price">সর্বমোট: ৳0</div>
-        <div class="form-row">
+        <div id="cartSubtotal" class="sub-line">সাবটোটাল: ৳0</div>
+        <div id="cartDelivery" class="sub-line">ডেলিভারি চার্জ: ৳0</div>
+        <div id="cartTotal" class="total-price">সর্বমোট: ৳0</div>
+
+        <div id="checkoutForm" class="form-row">
           <input id="customerName" type="text" placeholder="গ্রাহকের নাম" />
           <input id="customerPhone" type="tel" placeholder="মোবাইল নম্বর" />
           <textarea id="customerAddress" rows="2" placeholder="ঠিকানা (Sapaghar / Naogaon বা ডেলিভারি ঠিকানা)"></textarea>
         </div>
-        <button type="button" id="placeOrderBtn" class="btn-accent" style="width: 100%;">অর্ডার কনফার্ম করুন</button>
+        <button type="button" id="placeOrderBtn" class="btn-accent full-btn">অর্ডার কনফার্ম করুন</button>
       </div>
     </section>
 
     <!-- Orders Tab -->
     <section id="tab-orders" class="panel">
       <div class="card">
-        <h3>সর্বশেষ অর্ডারসমূহ</h3>
+        <div class="section-head">
+          <h3 class="section-title">সর্বশেষ অর্ডারসমূহ</h3>
+          <button type="button" class="btn-outline" data-go="home">হোমে ফিরুন</button>
+        </div>
         <div id="orderList"></div>
       </div>
     </section>
 
-    <!-- Account Tab -->
+    <!-- Account Tab (Sign Up / Sign In) -->
     <section id="tab-account" class="panel">
       <div class="card auth-box">
         <div class="auth-switch">
@@ -123,42 +186,60 @@
       </div>
     </section>
 
-    <!-- Admin Tab -->
+    <!-- Admin Tab (Owner Only via PIN) -->
     <section id="tab-admin" class="panel">
-      <div class="card" style="margin-bottom: 16px;">
-        <h3>নতুন পণ্য যোগ করুন</h3>
-        <p class="helper-text">
-          ছবির লিংক দেওয়ার প্রয়োজন নেই—পণ্যের নাম, ক্যাটাগরি, পরিমাণ ও দাম দিয়ে পোস্ট করুন।
-        </p>
-        <form id="addProductForm" class="form-row">
-          <select id="prodName">
-            <option value="">-- তালিকা থেকে পণ্য বাছুন --</option>
-            <option value="খাঁটি খেজুর গুড়">খাঁটি খেজুর গুড়</option>
-            <option value="সাপাহার আম">সাপাহার আম</option>
-            <option value="আতপ চাল">আতপ চাল</option>
-            <option value="মিনিকেট চাল">মিনিকেট চাল</option>
-            <option value="দেশি মসুর ডাল">দেশি মসুর ডাল</option>
-            <option value="খাঁটি সরিষার তেল">খাঁটি সরিষার তেল</option>
-            <option value="প্রাকৃতিক মধু">প্রাকৃতিক মধু</option>
-            <option value="খাঁটি হলুদ গুঁড়ো">খাঁটি হলুদ গুঁড়ো</option>
-            <option value="খাঁটি মরিচ গুঁড়ো">খাঁটি মরিচ গুঁড়ো</option>
-          </select>
-          <input id="prodCustomName" type="text" placeholder="অথবা নতুন পণ্যের নাম লিখুন" />
-          <select id="prodCategory">
-            <option value="ফল ও গুড়">ফল ও গুড়</option>
-            <option value="চাল ও ডাল">চাল ও ডাল</option>
-            <option value="তেল ও মসলা">তেল ও মসলা</option>
-            <option value="অন্যান্য">অন্যান্য</option>
-          </select>
-          <input id="prodUnit" type="text" placeholder="পরিমাণ (যেমন: ১ কেজি / ৫০০ গ্রাম)" value="১ কেজি" required />
-          <input id="prodPrice" type="number" min="1" step="any" placeholder="দাম (৳)" required />
-          <button type="submit" class="btn-primary">পণ্য পোস্ট করুন</button>
+      <div id="adminLockBox" class="card auth-box">
+        <h3>অ্যাডমিন প্রবেশ (শুধুমাত্র মালিকের জন্য)</h3>
+        <p class="helper-text">অন্য কেউ যেন পণ্য যোগ বা ডিলিট করতে না পারে, তাই অ্যাডমিন পিন দিয়ে প্রবেশ করুন।</p>
+        <form id="adminUnlockForm" class="form-row">
+          <input id="adminPinInput" type="password" placeholder="অ্যাডমিন পিন দিন (ডিফল্ট: 2030)" required />
+          <button type="submit" class="btn-primary">অ্যাডমিন প্যানেল খুলুন</button>
         </form>
       </div>
 
-      <div class="card">
-        <h3>পণ্য ডিলিট / পরিচালনা</h3>
-        <div id="adminProductList"></div>
+      <div id="adminPanelContent" style="display: none;">
+        <div class="card" style="margin-bottom: 16px;">
+          <div class="section-head">
+            <h3>নতুন পণ্য যোগ করুন</h3>
+            <button type="button" id="lockAdminBtn" class="btn-outline">লক করুন</button>
+          </div>
+          <p class="helper-text">
+            ছবির লিংক দেওয়ার প্রয়োজন নেই—পণ্যের নাম, ক্যাটাগরি, পরিমাণ ও দাম দিয়ে পোস্ট করুন।
+          </p>
+          <form id="addProductForm" class="form-row">
+            <select id="prodName">
+              <option value="">-- তালিকা থেকে পণ্য বাছুন --</option>
+              <option value="সাপাহারের খাঁটি সরিষা তেল">সাপাহারের খাঁটি সরিষা তেল</option>
+              <option value="প্রিমিয়াম নাজিরশাইল চাউল">প্রিমিয়াম নাজিরশাইল চাউল</option>
+              <option value="খাঁটি খেজুর গুড়">খাঁটি খেজুর গুড়</option>
+              <option value="সাপাহার আম">সাপাহার আম</option>
+              <option value="দেশি গম">দেশি গম</option>
+              <option value="সোনালী ভুট্টা">সোনালী ভুট্টা</option>
+              <option value="মৌসুমি লিচু">মৌসুমি লিচু</option>
+              <option value="টক-মিষ্টি বরই">টক-মিষ্টি বরই</option>
+              <option value="খাঁটি খেজুর">খাঁটি খেজুর</option>
+            </select>
+            <input id="prodCustomName" type="text" placeholder="অথবা নতুন পণ্যের নাম লিখুন" />
+            <select id="prodCategory">
+              <option value="চাউল">চাউল</option>
+              <option value="গম">গম</option>
+              <option value="ভুট্টা">ভুট্টা</option>
+              <option value="সরিষা তেল">সরিষা তেল</option>
+              <option value="আম">আম</option>
+              <option value="লিচু">লিচু</option>
+              <option value="বরই">বরই</option>
+              <option value="খেজুর">খেজুর</option>
+            </select>
+            <input id="prodUnit" type="text" placeholder="পরিমাণ (যেমন: ১ কেজি / ১ লিটার)" value="১ কেজি" required />
+            <input id="prodPrice" type="number" min="1" step="any" placeholder="দাম (৳)" required />
+            <button type="submit" class="btn-primary">পণ্য পোস্ট করুন</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>পণ্য ডিলিট / পরিচালনা</h3>
+          <div id="adminProductList"></div>
+        </div>
       </div>
     </section>
 
@@ -166,29 +247,32 @@
     <section id="tab-settings" class="panel">
       <div class="card settings-card">
         <h3>ওয়েবসাইট ও যোগাযোগ সেটিংস</h3>
-        <p class="helper-text">এখান থেকে যোগাযোগ নম্বর, জিমেইল, ডেলিভারি চার্জ ও নোটিস বার আপডেট করতে পারবেন।</p>
+        <p class="helper-text">যোগাযোগ নম্বর, জিমেইল, ফাউন্ডারের নাম, ডেলিভারি চার্জ ও অ্যাডমিন পিন আপডেট করুন।</p>
 
         <form id="settingsForm" class="form-row">
           <label class="field-label">টপ নোটিস বার্তা
-            <input id="setNotice" type="text" placeholder="উপরের ঘোষণা বার্তা" />
+            <input id="setNotice" type="text" />
           </label>
           <label class="field-label">ডেলিভারি চার্জ (৳)
-            <input id="setDelivery" type="number" min="0" step="1" placeholder="0" />
+            <input id="setDelivery" type="number" min="0" step="1" />
           </label>
           <label class="field-label">যোগাযোগ নম্বর ১
-            <input id="setPhone1" type="text" placeholder="01700-000001" />
+            <input id="setPhone1" type="text" />
           </label>
           <label class="field-label">যোগাযোগ নম্বর ২
-            <input id="setPhone2" type="text" placeholder="01700-000002" />
+            <input id="setPhone2" type="text" />
           </label>
           <label class="field-label">যোগাযোগ নম্বর ৩
-            <input id="setPhone3" type="text" placeholder="01700-000003" />
+            <input id="setPhone3" type="text" />
           </label>
           <label class="field-label">ফাউন্ডার জিমেইল
-            <input id="setEmail" type="email" placeholder="grambanglafoods@gmail.com" />
+            <input id="setEmail" type="email" />
           </label>
           <label class="field-label">ফাউন্ডারের নাম
-            <input id="setFounder" type="text" placeholder="SAD" />
+            <input id="setFounder" type="text" />
+          </label>
+          <label class="field-label">নতুন অ্যাডমিন পিন (শুধু আপনার জন্য)
+            <input id="setAdminPin" type="text" />
           </label>
 
           <div class="settings-actions">
@@ -198,45 +282,62 @@
         </form>
       </div>
     </section>
+  </main>
 
-    <div class="trust-grid">
-      <div class="trust-item"><strong>১০০% খাঁটি পণ্য</strong><br/><span>সাপাহার ও নওগাঁর বিশ্বস্ত উৎস থেকে সংগৃহীত</span></div>
-      <div class="trust-item"><strong>সহজ ক্যাশ অন ডেলিভারি</strong><br/><span>পণ্য হাতে পেয়ে মূল্য পরিশোধের সুবিধা</span></div>
-      <div class="trust-item"><strong>দ্রুত কাস্টমার সাপোর্ট</strong><br/><span>যেকোনো প্রয়োজনে সরাসরি আমাদের ৩টি নম্বরে কল করুন</span></div>
-    </div>
-  </div>
-
+  <!-- Dark Navy Footer Matching Screenshot -->
   <footer id="siteFooter">
+    <div class="footer-brand-block">
+      <h3>গ্রামবাংলা ফুডস</h3>
+      <p>সাপাহার, নওগাঁ থেকে সংগৃহীত শতভাগ খাঁটি ও প্রাকৃতিক পণ্য।</p>
+      <p class="founder-line">Founder: <span id="footerFounder">SAD</span></p>
+    </div>
+
     <div class="footer-grid">
       <div>
-        <h4>GramBangla Foods</h4>
-        <p>ঘরের বাজার • Sapaghar, Naogaon, Rajshahi, Bangladesh</p>
-        <p>খাঁটি গুড়, আম, চাল, ডাল ও মসলার বিশ্বস্ত ঘরের বাজার।</p>
-      </div>
-      <div>
-        <h4>যোগাযোগ (৩ জন)</h4>
+        <h4>যোগাযোগ</h4>
         <ul>
-          <li>📞 নম্বর ১: <span id="contact1">01700-000001</span></li>
-          <li>📞 নম্বর ২: <span id="contact2">01700-000002</span></li>
-          <li>📞 নম্বর ৩: <span id="contact3">01700-000003</span></li>
-          <li>✉️ জিমেইল: <span id="founderEmail">grambanglafoods@gmail.com</span></li>
+          <li>📞 <span id="contact1">+880 1799-013270</span></li>
+          <li>📞 <span id="contact2">+880 1799-069636</span></li>
+          <li>📞 <span id="contact3">+880 1774-093163</span></li>
+          <li>✉️ <span id="founderEmail">mdsazedulhaque2030@gmail.com</span></li>
         </ul>
       </div>
+
       <div>
-        <h4>দ্রুত লিংক ও নীতিমালা</h4>
+        <h4>দ্রুত লিংক</h4>
         <ul>
-          <li><a href="#mainWorkspace" data-go="shop">পণ্যসমূহ</a></li>
+          <li><a href="#mainWorkspace" data-go="home">হোম ও পণ্যসমূহ</a></li>
           <li><a href="#mainWorkspace" data-go="cart">কার্ট ও অর্ডার</a></li>
           <li><a href="#mainWorkspace" data-go="account">সাইন আপ / সাইন ইন</a></li>
           <li><a href="#mainWorkspace" data-go="settings">সেটিংস</a></li>
         </ul>
       </div>
     </div>
+
     <div class="footer-bottom">
-      <span>© <span id="year"></span> GramBangla Foods. ক্যাশ অন ডেলিভারি ও মানসম্মত সেবার অঙ্গীকার।</span>
-      <span>Founder: <span id="footerFounder" class="sad-tag">SAD</span></span>
+      <span>© <span id="year"></span> গ্রামবাংলা ফুডস • Sapaghar, Naogaon</span>
     </div>
   </footer>
+
+  <!-- Mobile Bottom Navigation Bar (Home / Menu / Add Product / Call) -->
+  <nav class="bottom-nav" aria-label="নিচের মেনু">
+    <button type="button" class="bottom-item active" data-go="home">
+      <span>🏠</span>
+      <span>হোম</span>
+    </button>
+    <button type="button" id="bottomMenuBtn" class="bottom-item">
+      <span>☰</span>
+      <span>মেনু</span>
+    </button>
+    <button type="button" class="bottom-item" data-go="admin">
+      <span>⊕</span>
+      <span>অ্যাড পণ্য</span>
+    </button>
+    <a id="bottomCallLink" href="tel:+8801799013270" class="bottom-item">
+      <span>📞</span>
+      <span>কল</span>
+    </a>
+  </nav>
 
   <script src="script.js"></script>
 </body>
