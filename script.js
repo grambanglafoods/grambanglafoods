@@ -10,34 +10,47 @@
   };
 
   var DEFAULT_SETTINGS = {
-    notice: "সাপাহার, নওগাঁ থেকে সরাসরি খাঁটি ও প্রাকৃতিক ঘরের বাজার পণ্য",
+    notice: "🌿 ১০০% প্রাকৃতিক পণ্য | সরাসরি সাপাহার, নওগাঁ থেকে সরবরাহকৃত",
     deliveryFee: 0,
-    phone1: "01700-000001",
-    phone2: "01700-000002",
-    phone3: "01700-000003",
-    email: "grambanglafoods@gmail.com",
-    founder: "SAD"
+    phone1: "+880 1799-013270",
+    phone2: "+880 1799-069636",
+    phone3: "+880 1774-093163",
+    email: "mdsazedulhaque2030@gmail.com",
+    founder: "SAD",
+    adminPin: "2030",
+    theme: "light"
   };
 
   var KEYS = {
-    products: "gbf_products_v5",
-    orders: "gbf_orders_v5",
-    users: "gbf_users_v4",
-    currentUser: "gbf_user_v4",
-    settings: "gbf_settings_v1"
+    products: "gbf_products_v6",
+    orders: "gbf_orders_v6",
+    users: "gbf_users_v5",
+    currentUser: "gbf_user_v5",
+    settings: "gbf_settings_v2"
   };
 
   var defaultProducts = [
-    { id: "p1", name: "খাঁটি খেজুর গুড়", category: "ফল ও গুড়", price: 320, unit: "১ কেজি", createdAt: 1700000009 },
-    { id: "p2", name: "সাপাহার আম", category: "ফল ও গুড়", price: 180, unit: "১ কেজি", createdAt: 1700000008 },
-    { id: "p3", name: "মিনিকেট চাল", category: "চাল ও ডাল", price: 72, unit: "১ কেজি", createdAt: 1700000007 },
-    { id: "p4", name: "আতপ চাল", category: "চাল ও ডাল", price: 65, unit: "১ কেজি", createdAt: 1700000006 },
-    { id: "p5", name: "দেশি মসুর ডাল", category: "চাল ও ডাল", price: 145, unit: "১ কেজি", createdAt: 1700000005 },
-    { id: "p6", name: "খাঁটি সরিষার তেল", category: "তেল ও মসলা", price: 240, unit: "১ লিটার", createdAt: 1700000004 },
-    { id: "p7", name: "খাঁটি হলুদ গুঁড়ো", category: "তেল ও মসলা", price: 90, unit: "২৫০ গ্রাম", createdAt: 1700000003 },
-    { id: "p8", name: "খাঁটি মরিচ গুঁড়ো", category: "তেল ও মসলা", price: 110, unit: "২৫০ গ্রাম", createdAt: 1700000002 },
-    { id: "p9", name: "প্রাকৃতিক মধু", category: "অন্যান্য", price: 650, unit: "৫০০ গ্রাম", createdAt: 1700000001 }
+    { id: "p1", name: "সাপাহারের খাঁটি সরিষা তেল", category: "সরিষা তেল", price: 220, unit: "১ লিটার", createdAt: 1700000008 },
+    { id: "p2", name: "প্রিমিয়াম নাজিরশাইল চাউল", category: "চাউল", price: 85, unit: "১ কেজি", createdAt: 1700000007 },
+    { id: "p3", name: "সাপাহার খাঁটি আম", category: "আম", price: 180, unit: "১ কেজি", createdAt: 1700000006 },
+    { id: "p4", name: "খাঁটি খেজুর গুড় ও খেজুর", category: "খেজুর", price: 320, unit: "১ কেজি", createdAt: 1700000005 },
+    { id: "p5", name: "দেশি মানসম্মত গম", category: "গম", price: 55, unit: "১ কেজি", createdAt: 1700000004 },
+    { id: "p6", name: "সোনালী ভুট্টা", category: "ভুট্টা", price: 48, unit: "১ কেজি", createdAt: 1700000003 },
+    { id: "p7", name: "মৌসুমি লিচু", category: "লিচু", price: 260, unit: "১০০ পিস", createdAt: 1700000002 },
+    { id: "p8", name: "টক-মিষ্টি বরই", category: "বরই", price: 90, unit: "১ কেজি", createdAt: 1700000001 }
   ];
+
+  var CATEGORY_ICONS = {
+    "সব": "🧺",
+    "চাউল": "🍚",
+    "গম": "🌾",
+    "ভুট্টা": "🌽",
+    "সরিষা তেল": "🫙",
+    "আম": "🥭",
+    "লিচু": "🍒",
+    "বরই": "🍏",
+    "খেজুর": "🌴"
+  };
 
   function readStore(key, fallback) {
     try {
@@ -56,6 +69,7 @@
   var cart = [];
   var selectedCategory = "সব";
   var searchText = "";
+  var adminUnlocked = false;
   var db = null;
 
   var statusEl = document.getElementById("dbStatus");
@@ -71,7 +85,25 @@
     } catch (e) {}
   }
 
+  function cleanTel(phone) {
+    return "+" + String(phone || "").replace(/[^\d]/g, "");
+  }
+
+  function cleanWaNumber(phone) {
+    var digits = String(phone || "").replace(/[^\d]/g, "");
+    if (digits.indexOf("880") === 0) return digits;
+    if (digits.indexOf("0") === 0) return "880" + digits.slice(1);
+    return digits || "8801799013270";
+  }
+
+  function applyTheme() {
+    var theme = settings.theme === "dark" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", theme);
+    document.getElementById("themeToggleBtn").textContent = theme === "dark" ? "☀️" : "🌙";
+  }
+
   function applySettingsToUI() {
+    applyTheme();
     document.getElementById("topStrip").textContent = settings.notice || DEFAULT_SETTINGS.notice;
     document.getElementById("contact1").textContent = settings.phone1 || DEFAULT_SETTINGS.phone1;
     document.getElementById("contact2").textContent = settings.phone2 || DEFAULT_SETTINGS.phone2;
@@ -80,6 +112,18 @@
     document.getElementById("footerFounder").textContent = settings.founder || DEFAULT_SETTINGS.founder;
     document.getElementById("year").textContent = new Date().getFullYear();
 
+    var tel1 = cleanTel(settings.phone1 || DEFAULT_SETTINGS.phone1);
+    var tel2 = cleanTel(settings.phone2 || DEFAULT_SETTINGS.phone2);
+    var tel3 = cleanTel(settings.phone3 || DEFAULT_SETTINGS.phone3);
+
+    document.getElementById("hotlineLink1").href = "tel:" + tel1;
+    document.getElementById("hotlineLink1").textContent = "📞 " + (settings.phone1 || DEFAULT_SETTINGS.phone1).replace(/^\+880\s*/, "");
+    document.getElementById("hotlineLink2").href = "tel:" + tel2;
+    document.getElementById("hotlineLink2").textContent = "📞 " + (settings.phone2 || DEFAULT_SETTINGS.phone2).replace(/^\+880\s*/, "");
+    document.getElementById("hotlineLink3").href = "tel:" + tel3;
+    document.getElementById("hotlineLink3").textContent = "📞 " + (settings.phone3 || DEFAULT_SETTINGS.phone3).replace(/^\+880\s*/, "");
+    document.getElementById("bottomCallLink").href = "tel:" + tel1;
+
     document.getElementById("setNotice").value = settings.notice || "";
     document.getElementById("setDelivery").value = Number(settings.deliveryFee || 0);
     document.getElementById("setPhone1").value = settings.phone1 || "";
@@ -87,6 +131,19 @@
     document.getElementById("setPhone3").value = settings.phone3 || "";
     document.getElementById("setEmail").value = settings.email || "";
     document.getElementById("setFounder").value = settings.founder || "SAD";
+    document.getElementById("setAdminPin").value = settings.adminPin || "2030";
+  }
+
+  function updateAdminView() {
+    var lockBox = document.getElementById("adminLockBox");
+    var panelContent = document.getElementById("adminPanelContent");
+    if (adminUnlocked) {
+      lockBox.style.display = "none";
+      panelContent.style.display = "block";
+    } else {
+      lockBox.style.display = "block";
+      panelContent.style.display = "none";
+    }
   }
 
   function esc(str) {
@@ -96,24 +153,30 @@
   }
 
   function navigateTo(tabName, shouldScroll) {
-    var tabs = document.querySelectorAll(".nav-tab");
-    for (var i = 0; i < tabs.length; i++) {
-      tabs[i].classList.toggle("active", tabs[i].getAttribute("data-go") === tabName);
-    }
     var panels = document.querySelectorAll(".panel");
     for (var j = 0; j < panels.length; j++) {
       panels[j].classList.toggle("active", panels[j].id === "tab-" + tabName);
     }
+
+    var bottomItems = document.querySelectorAll(".bottom-item[data-go]");
+    for (var k = 0; k < bottomItems.length; k++) {
+      bottomItems[k].classList.toggle("active", bottomItems[k].getAttribute("data-go") === tabName);
+    }
+
     dotsMenu.classList.remove("open");
+
+    if (tabName === "admin") {
+      updateAdminView();
+    } else if (tabName === "cart") {
+      renderCart();
+    }
+
     if (shouldScroll) {
       var workspace = document.getElementById("mainWorkspace");
       if (workspace) {
-        var topOffset = workspace.getBoundingClientRect().top + window.scrollY - 76;
+        var topOffset = workspace.getBoundingClientRect().top + window.scrollY - 64;
         window.scrollTo({ top: Math.max(0, topOffset), behavior: "smooth" });
       }
-    }
-    if (tabName === "cart") {
-      renderCart();
     }
   }
 
@@ -133,23 +196,42 @@
   function renderProducts() {
     var el = document.getElementById("productList");
     var q = searchText.trim().toLowerCase();
+    var heading = document.getElementById("productsHeading");
+    heading.textContent = selectedCategory === "সব" ? "আমাদের পণ্যসমূহ" : "পণ্যসমূহ • " + selectedCategory;
+
     var filtered = products.filter(function (p) {
-      var catOk = selectedCategory === "সব" || (p.category || "অন্যান্য") === selectedCategory;
-      var nameOk = !q || String(p.name || "").toLowerCase().indexOf(q) !== -1;
+      var catOk = selectedCategory === "সব" || (p.category || "চাউল") === selectedCategory;
+      var nameOk = !q || String(p.name || "").toLowerCase().indexOf(q) !== -1 || String(p.category || "").toLowerCase().indexOf(q) !== -1;
       return catOk && nameOk;
     });
 
+    var waNum = cleanWaNumber(settings.phone1 || DEFAULT_SETTINGS.phone1);
+
     if (!filtered.length) {
-      el.innerHTML = '<div class="card empty">এই ক্যাটাগরি বা নামে কোনো পণ্য পাওয়া যায়নি।</div>';
+      el.innerHTML = '<div class="card empty" style="grid-column:1/-1;">এই ক্যাটাগরি বা নামে কোনো পণ্য পাওয়া যায়নি।</div>';
     } else {
       el.innerHTML = filtered.map(function (p) {
-        return '<div class="card">' +
-          '<span class="badge-cat">' + esc(p.category || "ঘরের বাজার") + '</span>' +
-          '<h3>' + esc(p.name) + '</h3>' +
-          '<div class="prod-unit">পরিমাণ: ' + esc(p.unit || "১টি") + '</div>' +
-          '<div class="price">৳' + Number(p.price || 0) + '</div>' +
-          '<button type="button" class="btn-primary add-to-cart-btn" data-id="' + esc(p.id) + '" style="width:100%;">কার্টে যোগ করুন</button>' +
-          '</div>';
+        var cat = p.category || "চাউল";
+        var emoji = CATEGORY_ICONS[cat] || "🌿";
+        var msg = encodeURIComponent("আসসালামু আলাইকুম গ্রামবাংলা ফুডস, আমি '" + p.name + "' (" + (p.unit || "") + ", ৳" + Number(p.price || 0) + ") অর্ডার করতে চাই।");
+        var waUrl = "https://wa.me/" + waNum + "?text=" + msg;
+
+        return '<div class="product-card">' +
+          '<div class="product-banner">' +
+            '<span class="prod-emoji">' + emoji + '</span>' +
+            '<span class="prod-cat-tag">' + esc(cat) + '</span>' +
+          '</div>' +
+          '<div class="product-body">' +
+            '<h4 class="product-title">' + esc(p.name) + '</h4>' +
+            '<div class="product-unit">' + esc(p.unit || "১ কেজি") + '</div>' +
+            '<div class="product-price">৳' + Number(p.price || 0) + '</div>' +
+            '<div class="action-stack">' +
+              '<button type="button" class="btn-cart-action add-to-cart-btn" data-id="' + esc(p.id) + '">🛒 Add to Cart</button>' +
+              '<button type="button" class="btn-buy-action buy-now-btn" data-id="' + esc(p.id) + '">Buy Now</button>' +
+              '<a class="btn-wa-action" href="' + waUrl + '" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
       }).join("");
     }
 
@@ -160,11 +242,21 @@
       adminEl.innerHTML = products.map(function (p) {
         return '<div class="order-item order-row">' +
           '<div><strong>' + esc(p.name) + '</strong> — <span>৳' + Number(p.price || 0) + '</span>' +
-          '<br/><small class="order-meta">' + esc(p.category || "অন্যান্য") + ' • ' + esc(p.unit || "") + '</small></div>' +
+          '<br/><small class="order-meta">' + esc(p.category || "") + ' • ' + esc(p.unit || "") + '</small></div>' +
           '<button type="button" class="btn-danger delete-product-btn" data-id="' + esc(p.id) + '">ডিলিট</button>' +
           '</div>';
       }).join("");
     }
+  }
+
+  function addProductToCart(prodId) {
+    var prod = products.find(function (p) { return String(p.id) === String(prodId); });
+    if (!prod) return false;
+    var existing = cart.find(function (c) { return String(c.id) === String(prod.id); });
+    if (existing) existing.qty += 1;
+    else cart.push({ id: prod.id, name: prod.name, price: Number(prod.price), qty: 1 });
+    renderCart();
+    return true;
   }
 
   function renderCart() {
@@ -212,7 +304,7 @@
         ? o.items.map(function (i) { return i.name + " (" + i.qty + ")"; }).join(", ")
         : "";
       return '<div class="order-item">' +
-        '<div><strong>' + esc(o.customerName || "গ্রাহক") + '</strong> — <span class="order-total">৳' + Number(o.total || 0) + '</span></div>' +
+        '<div><strong>' + esc(o.customerName || "গ্রাহক") + '</strong> — <span class="total-price" style="font-size:1rem;">৳' + Number(o.total || 0) + '</span></div>' +
         '<small>ফোন: ' + esc(o.customerPhone || "-") + ' | ঠিকানা: ' + esc(o.customerAddress || "-") + '</small>' +
         (itemsText ? '<div><small class="order-meta">পণ্য: ' + esc(itemsText) + '</small></div>' : '') +
         '</div>';
@@ -222,7 +314,7 @@
   document.addEventListener("click", function (e) {
     var t = e.target;
 
-    if (t.closest("#dotsBtn")) {
+    if (t.closest("#dotsBtn") || t.closest("#menuToggleBtn") || t.closest("#bottomMenuBtn")) {
       dotsMenu.classList.toggle("open");
       return;
     }
@@ -231,57 +323,89 @@
       dotsMenu.classList.remove("open");
     }
 
-    if (t.closest("#heroShopBtn")) {
-      navigateTo("shop", true);
+    if (t.closest("#themeToggleBtn")) {
+      settings.theme = settings.theme === "dark" ? "light" : "dark";
+      saveLocal();
+      applyTheme();
       return;
     }
 
-    var goTarget = t.closest("[data-go]");
-    if (goTarget) {
-      if (goTarget.tagName === "A") {
-        e.preventDefault();
-      }
-      var targetTab = goTarget.getAttribute("data-go");
-      var shouldScroll = goTarget.tagName === "A" || Boolean(goTarget.closest(".dots-menu"));
-      navigateTo(targetTab, shouldScroll);
+    if (t.closest("#openAdminTopBtn")) {
+      navigateTo("admin", true);
       return;
     }
 
-    var catBtn = t.closest(".cat-pill");
-    if (catBtn) {
-      selectedCategory = catBtn.getAttribute("data-cat");
-      var pills = document.querySelectorAll(".cat-pill");
-      for (var i = 0; i < pills.length; i++) {
-        pills[i].classList.toggle("active", pills[i] === catBtn);
+    if (t.closest("#lockAdminBtn")) {
+      adminUnlocked = false;
+      updateAdminView();
+      return;
+    }
+
+    if (t.closest("#resetCatBtn")) {
+      selectedCategory = "সব";
+      searchText = "";
+      document.getElementById("searchInput").value = "";
+      var allCat = document.querySelectorAll(".cat-card");
+      for (var c = 0; c < allCat.length; c++) {
+        allCat[c].classList.toggle("active", allCat[c].getAttribute("data-cat") === "সব");
       }
       renderProducts();
       return;
     }
 
+    var goEl = t.closest("[data-go]");
+    if (goEl) {
+      if (goEl.tagName === "A") e.preventDefault();
+      navigateTo(goEl.getAttribute("data-go"), true);
+      return;
+    }
+
+    var catCard = t.closest(".cat-card");
+    if (catCard) {
+      selectedCategory = catCard.getAttribute("data-cat");
+      var cards = document.querySelectorAll(".cat-card");
+      for (var i = 0; i < cards.length; i++) {
+        cards[i].classList.toggle("active", cards[i] === catCard);
+      }
+      renderProducts();
+      var heading = document.getElementById("productsHeading");
+      if (heading) {
+        var y = heading.getBoundingClientRect().top + window.scrollY - 72;
+        window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+      }
+      return;
+    }
+
     var addBtn = t.closest(".add-to-cart-btn");
     if (addBtn) {
-      var pid = addBtn.getAttribute("data-id");
-      var prod = products.find(function (p) { return String(p.id) === String(pid); });
-      if (!prod) return;
-      var existing = cart.find(function (c) { return String(c.id) === String(prod.id); });
-      if (existing) existing.qty += 1;
-      else cart.push({ id: prod.id, name: prod.name, price: Number(prod.price), qty: 1 });
-      renderCart();
-      addBtn.textContent = "যোগ হয়েছে ✓";
-      setTimeout(function () { addBtn.textContent = "কার্টে যোগ করুন"; }, 700);
+      if (addProductToCart(addBtn.getAttribute("data-id"))) {
+        addBtn.textContent = "✓ Added";
+        setTimeout(function () { addBtn.textContent = "🛒 Add to Cart"; }, 700);
+      }
+      return;
+    }
+
+    var buyBtn = t.closest(".buy-now-btn");
+    if (buyBtn) {
+      if (addProductToCart(buyBtn.getAttribute("data-id"))) {
+        navigateTo("cart", true);
+      }
       return;
     }
 
     var remBtn = t.closest(".remove-cart-btn");
     if (remBtn) {
-      var rid = remBtn.getAttribute("data-id");
-      cart = cart.filter(function (c) { return String(c.id) !== String(rid); });
+      cart = cart.filter(function (c) { return String(c.id) !== String(remBtn.getAttribute("data-id")); });
       renderCart();
       return;
     }
 
     var delBtn = t.closest(".delete-product-btn");
     if (delBtn) {
+      if (!adminUnlocked) {
+        alert("আগে অ্যাডমিন পিন দিয়ে প্রবেশ করুন।");
+        return;
+      }
       var did = delBtn.getAttribute("data-id");
       if (!confirm("আপনি কি এই পণ্যটি ডিলিট করতে চান?")) return;
       products = products.filter(function (p) { return String(p.id) !== String(did); });
@@ -300,6 +424,24 @@
     }
   });
 
+  document.getElementById("adminUnlockForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var pin = document.getElementById("adminPinInput").value.trim();
+    if (pin === String(settings.adminPin || "2030")) {
+      adminUnlocked = true;
+      document.getElementById("adminPinInput").value = "";
+      updateAdminView();
+    } else {
+      alert("ভুল অ্যাডমিন পিন! সঠিক পিন দিন।");
+    }
+  });
+
+  document.getElementById("searchInput").addEventListener("input", function (e) {
+    searchText = e.target.value;
+    navigateTo("home", false);
+    renderProducts();
+  });
+
   document.getElementById("settingsForm").addEventListener("submit", function (e) {
     e.preventDefault();
     settings.notice = document.getElementById("setNotice").value.trim() || DEFAULT_SETTINGS.notice;
@@ -309,9 +451,11 @@
     settings.phone3 = document.getElementById("setPhone3").value.trim() || DEFAULT_SETTINGS.phone3;
     settings.email = document.getElementById("setEmail").value.trim() || DEFAULT_SETTINGS.email;
     settings.founder = document.getElementById("setFounder").value.trim() || DEFAULT_SETTINGS.founder;
+    settings.adminPin = document.getElementById("setAdminPin").value.trim() || DEFAULT_SETTINGS.adminPin;
 
     saveLocal();
     applySettingsToUI();
+    renderProducts();
     renderCart();
     alert("সেটিংস সফলভাবে সেভ হয়েছে।");
   });
@@ -322,11 +466,6 @@
     saveLocal();
     renderProducts();
     alert("ডিফল্ট পণ্য রিস্টোর করা হয়েছে।");
-  });
-
-  document.getElementById("searchInput").addEventListener("input", function (e) {
-    searchText = e.target.value;
-    renderProducts();
   });
 
   document.getElementById("showSignupBtn").addEventListener("click", function () {
@@ -352,169 +491,4 @@
 
     var exists = users.find(function (u) { return u.contact === contact; });
     if (exists) {
-      alert("এই জিমেইল বা মোবাইল নম্বর দিয়ে ইতিমধ্যে অ্যাকাউন্ট আছে। সাইন ইন করুন।");
-      document.getElementById("showSigninBtn").click();
-      return;
-    }
-
-    users.push({ name: name, contact: contact, password: password });
-    currentUser = { name: name, contact: contact };
-    saveLocal();
-    updateUserUI();
-    e.target.reset();
-    alert("সাইন আপ সফল হয়েছে!");
-    navigateTo("shop", false);
-  });
-
-  document.getElementById("signinForm").addEventListener("submit", function (e) {
-    e.preventDefault();
-    var contact = document.getElementById("signinContact").value.trim().toLowerCase();
-    var password = document.getElementById("signinPassword").value;
-    var found = users.find(function (u) { return u.contact === contact && u.password === password; });
-    if (!found) {
-      alert("জিমেইল/মোবাইল নম্বর বা পাসওয়ার্ড সঠিক নয়।");
-      return;
-    }
-    currentUser = { name: found.name, contact: found.contact };
-    saveLocal();
-    updateUserUI();
-    e.target.reset();
-    alert("স্বাগতম, " + found.name + "!");
-    navigateTo("shop", false);
-  });
-
-  document.getElementById("addProductForm").addEventListener("submit", function (e) {
-    e.preventDefault();
-    var customName = document.getElementById("prodCustomName").value.trim();
-    var selectedName = document.getElementById("prodName").value.trim();
-    var name = customName || selectedName;
-    var category = document.getElementById("prodCategory").value;
-    var unit = document.getElementById("prodUnit").value.trim() || "১ কেজি";
-    var price = Number(document.getElementById("prodPrice").value);
-
-    if (!name || !price) {
-      alert("পণ্যের নাম এবং দাম দিন।");
-      return;
-    }
-
-    var newProduct = {
-      id: String(Date.now()),
-      name: name,
-      category: category,
-      unit: unit,
-      price: price,
-      createdAt: Date.now()
-    };
-
-    if (db) {
-      db.collection("products").add(newProduct).catch(function () {
-        products.unshift(newProduct);
-        saveLocal();
-        renderProducts();
-      });
-    } else {
-      products.unshift(newProduct);
-      saveLocal();
-      renderProducts();
-    }
-
-    e.target.reset();
-    document.getElementById("prodUnit").value = "১ কেজি";
-    alert("নতুন পণ্য পোস্ট করা হয়েছে।");
-    navigateTo("shop", false);
-  });
-
-  document.getElementById("placeOrderBtn").addEventListener("click", function () {
-    if (!cart.length) {
-      alert("আগে কার্টে অন্তত একটি পণ্য যোগ করুন।");
-      return;
-    }
-    var customerName = document.getElementById("customerName").value.trim() || (currentUser ? currentUser.name : "");
-    var customerPhone = document.getElementById("customerPhone").value.trim();
-    var customerAddress = document.getElementById("customerAddress").value.trim();
-
-    if (!customerName || !customerPhone) {
-      alert("অনুগ্রহ করে গ্রাহকের নাম ও মোবাইল নম্বর দিন।");
-      return;
-    }
-
-    var subtotal = 0;
-    for (var i = 0; i < cart.length; i++) subtotal += Number(cart[i].price) * cart[i].qty;
-    var total = subtotal + Number(settings.deliveryFee || 0);
-
-    var newOrder = {
-      id: String(Date.now()),
-      customerName: customerName,
-      customerPhone: customerPhone,
-      customerAddress: customerAddress,
-      items: cart,
-      deliveryFee: Number(settings.deliveryFee || 0),
-      total: total,
-      createdAt: Date.now()
-    };
-
-    if (db) {
-      db.collection("orders").add(newOrder).catch(function () {
-        orders.unshift(newOrder);
-        saveLocal();
-        renderOrders();
-      });
-    } else {
-      orders.unshift(newOrder);
-      saveLocal();
-      renderOrders();
-    }
-
-    cart = [];
-    renderCart();
-    document.getElementById("customerName").value = "";
-    document.getElementById("customerPhone").value = "";
-    document.getElementById("customerAddress").value = "";
-    alert("আপনার অর্ডারটি সফলভাবে গ্রহণ করা হয়েছে।");
-    navigateTo("orders", false);
-  });
-
-  applySettingsToUI();
-  updateUserUI();
-  renderProducts();
-  renderCart();
-  renderOrders();
-
-  try {
-    if (window.firebase && firebase.initializeApp) {
-      firebase.initializeApp(firebaseConfig);
-      db = firebase.firestore();
-      statusEl.textContent = "Firestore Live";
-
-      db.collection("products").orderBy("createdAt", "desc").onSnapshot(function (snap) {
-        var list = [];
-        snap.forEach(function (doc) {
-          var d = doc.data();
-          d.id = doc.id;
-          list.push(d);
-        });
-        if (list.length) {
-          products = list;
-          saveLocal();
-          renderProducts();
-        }
-      });
-
-      db.collection("orders").orderBy("createdAt", "desc").onSnapshot(function (snap) {
-        var list = [];
-        snap.forEach(function (doc) {
-          var d = doc.data();
-          d.id = doc.id;
-          list.push(d);
-        });
-        orders = list;
-        saveLocal();
-        renderOrders();
-      });
-    } else {
-      statusEl.textContent = "Local Mode";
-    }
-  } catch (err) {
-    statusEl.textContent = "Local Fallback";
-  }
-})();
+      alert("এই জিমেইল বা মোবাইল নম্বর দিয়ে ইতিমধ্যে অ্যাকাউন্ট
