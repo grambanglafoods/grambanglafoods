@@ -12,6 +12,10 @@
   --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 * {
   box-sizing: border-box;
   -webkit-tap-highlight-color: rgba(20, 83, 45, 0.15);
@@ -167,7 +171,7 @@ header {
   position: absolute;
   top: 54px;
   right: 0;
-  width: 230px;
+  width: 240px;
   background: #fff;
   color: var(--text);
   border: 1px solid var(--border);
@@ -305,6 +309,26 @@ header {
   box-shadow: var(--shadow);
 }
 
+.settings-card {
+  max-width: 620px;
+  margin: 0 auto;
+}
+
+.field-label {
+  display: grid;
+  gap: 5px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+
 .badge-cat {
   display: inline-block;
   font-size: 0.72rem;
@@ -323,9 +347,14 @@ header {
 
 .prod-unit,
 .helper-text,
-.order-meta {
+.order-meta,
+.sub-summary {
   color: var(--muted);
   font-size: 0.88rem;
+}
+
+.sub-summary {
+  margin-top: 6px;
 }
 
 .helper-text {
