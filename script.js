@@ -9,25 +9,22 @@
     measurementId: "G-T3C7SHY1H2"
   };
 
-  // প্রয়োজনে নিচের ৩টি ফোন নম্বর ও জিমেইল আপনার আসল তথ্য দিয়ে বদলে নিন
-  var CONTACT_INFO = {
+  var DEFAULT_SETTINGS = {
+    notice: "সাপাহার, নওগাঁ থেকে সরাসরি খাঁটি ও প্রাকৃতিক ঘরের বাজার পণ্য",
+    deliveryFee: 0,
     phone1: "01700-000001",
     phone2: "01700-000002",
     phone3: "01700-000003",
-    email: "grambanglafoods@gmail.com"
+    email: "grambanglafoods@gmail.com",
+    founder: "SAD"
   };
 
-  document.getElementById("contact1").textContent = CONTACT_INFO.phone1;
-  document.getElementById("contact2").textContent = CONTACT_INFO.phone2;
-  document.getElementById("contact3").textContent = CONTACT_INFO.phone3;
-  document.getElementById("founderEmail").textContent = CONTACT_INFO.email;
-  document.getElementById("year").textContent = new Date().getFullYear();
-
   var KEYS = {
-    products: "gbf_products_v4",
-    orders: "gbf_orders_v4",
-    users: "gbf_users_v3",
-    currentUser: "gbf_user_v3"
+    products: "gbf_products_v5",
+    orders: "gbf_orders_v5",
+    users: "gbf_users_v4",
+    currentUser: "gbf_user_v4",
+    settings: "gbf_settings_v1"
   };
 
   var defaultProducts = [
@@ -51,7 +48,8 @@
     }
   }
 
-  var products = readStore(KEYS.products, null) || defaultProducts;
+  var settings = Object.assign({}, DEFAULT_SETTINGS, readStore(KEYS.settings, {}));
+  var products = readStore(KEYS.products, null) || defaultProducts.slice();
   var orders = readStore(KEYS.orders, []);
   var users = readStore(KEYS.users, []);
   var currentUser = readStore(KEYS.currentUser, null);
@@ -69,7 +67,26 @@
       localStorage.setItem(KEYS.orders, JSON.stringify(orders));
       localStorage.setItem(KEYS.users, JSON.stringify(users));
       localStorage.setItem(KEYS.currentUser, JSON.stringify(currentUser));
+      localStorage.setItem(KEYS.settings, JSON.stringify(settings));
     } catch (e) {}
+  }
+
+  function applySettingsToUI() {
+    document.getElementById("topStrip").textContent = settings.notice || DEFAULT_SETTINGS.notice;
+    document.getElementById("contact1").textContent = settings.phone1 || DEFAULT_SETTINGS.phone1;
+    document.getElementById("contact2").textContent = settings.phone2 || DEFAULT_SETTINGS.phone2;
+    document.getElementById("contact3").textContent = settings.phone3 || DEFAULT_SETTINGS.phone3;
+    document.getElementById("founderEmail").textContent = settings.email || DEFAULT_SETTINGS.email;
+    document.getElementById("footerFounder").textContent = settings.founder || DEFAULT_SETTINGS.founder;
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    document.getElementById("setNotice").value = settings.notice || "";
+    document.getElementById("setDelivery").value = Number(settings.deliveryFee || 0);
+    document.getElementById("setPhone1").value = settings.phone1 || "";
+    document.getElementById("setPhone2").value = settings.phone2 || "";
+    document.getElementById("setPhone3").value = settings.phone3 || "";
+    document.getElementById("setEmail").value = settings.email || "";
+    document.getElementById("setFounder").value = settings.founder || "SAD";
   }
 
   function esc(str) {
@@ -78,16 +95,26 @@
     });
   }
 
-  function switchTab(tabName) {
+  function navigateTo(tabName, shouldScroll) {
     var tabs = document.querySelectorAll(".nav-tab");
     for (var i = 0; i < tabs.length; i++) {
-      tabs[i].classList.toggle("active", tabs[i].getAttribute("data-tab") === tabName);
+      tabs[i].classList.toggle("active", tabs[i].getAttribute("data-go") === tabName);
     }
     var panels = document.querySelectorAll(".panel");
     for (var j = 0; j < panels.length; j++) {
       panels[j].classList.toggle("active", panels[j].id === "tab-" + tabName);
     }
     dotsMenu.classList.remove("open");
+    if (shouldScroll) {
+      var workspace = document.getElementById("mainWorkspace");
+      if (workspace) {
+        var topOffset = workspace.getBoundingClientRect().top + window.scrollY - 76;
+        window.scrollTo({ top: Math.max(0, topOffset), behavior: "smooth" });
+      }
+    }
+    if (tabName === "cart") {
+      renderCart();
+    }
   }
 
   function updateUserUI() {
@@ -146,23 +173,32 @@
     document.getElementById("cartCount").textContent = totalQty;
 
     var listEl = document.getElementById("cartItems");
+    var subEl = document.getElementById("cartSubtotal");
+    var delEl = document.getElementById("cartDelivery");
     var totalEl = document.getElementById("cartTotal");
+    var fee = Number(settings.deliveryFee || 0);
+
     if (!cart.length) {
       listEl.innerHTML = '<div class="empty">কার্ট খালি আছে।</div>';
-      totalEl.textContent = "মোট: ৳0";
+      subEl.textContent = "সাবটোটাল: ৳0";
+      delEl.textContent = "ডেলিভারি চার্জ: ৳" + fee;
+      totalEl.textContent = "সর্বমোট: ৳0";
       return;
     }
 
-    var total = 0;
+    var subtotal = 0;
     listEl.innerHTML = cart.map(function (item) {
       var sub = Number(item.price) * item.qty;
-      total += sub;
+      subtotal += sub;
       return '<div class="order-item order-row">' +
         '<div><strong>' + esc(item.name) + '</strong><br/><small>৳' + Number(item.price) + ' × ' + item.qty + ' = ৳' + sub + '</small></div>' +
         '<button type="button" class="btn-outline remove-cart-btn" data-id="' + esc(item.id) + '">বাদ দিন</button>' +
         '</div>';
     }).join("");
-    totalEl.textContent = "মোট: ৳" + total;
+
+    subEl.textContent = "সাবটোটাল: ৳" + subtotal;
+    delEl.textContent = "ডেলিভারি চার্জ: ৳" + fee;
+    totalEl.textContent = "সর্বমোট: ৳" + (subtotal + fee);
   }
 
   function renderOrders() {
@@ -196,27 +232,18 @@
     }
 
     if (t.closest("#heroShopBtn")) {
-      switchTab("shop");
+      navigateTo("shop", true);
       return;
     }
 
-    var tabLink = t.closest("[data-tab-link]");
-    if (tabLink) {
-      e.preventDefault();
-      switchTab(tabLink.getAttribute("data-tab-link"));
-      window.scrollTo(0, 0);
-      return;
-    }
-
-    var menuBtn = t.closest(".dots-menu button[data-tab]");
-    if (menuBtn) {
-      switchTab(menuBtn.getAttribute("data-tab"));
-      return;
-    }
-
-    var navBtn = t.closest(".nav-tab");
-    if (navBtn) {
-      switchTab(navBtn.getAttribute("data-tab"));
+    var goTarget = t.closest("[data-go]");
+    if (goTarget) {
+      if (goTarget.tagName === "A") {
+        e.preventDefault();
+      }
+      var targetTab = goTarget.getAttribute("data-go");
+      var shouldScroll = goTarget.tagName === "A" || Boolean(goTarget.closest(".dots-menu"));
+      navigateTo(targetTab, shouldScroll);
       return;
     }
 
@@ -273,6 +300,30 @@
     }
   });
 
+  document.getElementById("settingsForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    settings.notice = document.getElementById("setNotice").value.trim() || DEFAULT_SETTINGS.notice;
+    settings.deliveryFee = Math.max(0, Number(document.getElementById("setDelivery").value || 0));
+    settings.phone1 = document.getElementById("setPhone1").value.trim() || DEFAULT_SETTINGS.phone1;
+    settings.phone2 = document.getElementById("setPhone2").value.trim() || DEFAULT_SETTINGS.phone2;
+    settings.phone3 = document.getElementById("setPhone3").value.trim() || DEFAULT_SETTINGS.phone3;
+    settings.email = document.getElementById("setEmail").value.trim() || DEFAULT_SETTINGS.email;
+    settings.founder = document.getElementById("setFounder").value.trim() || DEFAULT_SETTINGS.founder;
+
+    saveLocal();
+    applySettingsToUI();
+    renderCart();
+    alert("সেটিংস সফলভাবে সেভ হয়েছে।");
+  });
+
+  document.getElementById("resetDefaultProductsBtn").addEventListener("click", function () {
+    if (!confirm("আপনি কি ডিফল্ট পণ্যের তালিকা আবার লোড করতে চান?")) return;
+    products = defaultProducts.slice();
+    saveLocal();
+    renderProducts();
+    alert("ডিফল্ট পণ্য রিস্টোর করা হয়েছে।");
+  });
+
   document.getElementById("searchInput").addEventListener("input", function (e) {
     searchText = e.target.value;
     renderProducts();
@@ -312,7 +363,7 @@
     updateUserUI();
     e.target.reset();
     alert("সাইন আপ সফল হয়েছে!");
-    switchTab("shop");
+    navigateTo("shop", false);
   });
 
   document.getElementById("signinForm").addEventListener("submit", function (e) {
@@ -329,7 +380,7 @@
     updateUserUI();
     e.target.reset();
     alert("স্বাগতম, " + found.name + "!");
-    switchTab("shop");
+    navigateTo("shop", false);
   });
 
   document.getElementById("addProductForm").addEventListener("submit", function (e) {
@@ -370,7 +421,7 @@
     e.target.reset();
     document.getElementById("prodUnit").value = "১ কেজি";
     alert("নতুন পণ্য পোস্ট করা হয়েছে।");
-    switchTab("shop");
+    navigateTo("shop", false);
   });
 
   document.getElementById("placeOrderBtn").addEventListener("click", function () {
@@ -387,8 +438,9 @@
       return;
     }
 
-    var total = 0;
-    for (var i = 0; i < cart.length; i++) total += Number(cart[i].price) * cart[i].qty;
+    var subtotal = 0;
+    for (var i = 0; i < cart.length; i++) subtotal += Number(cart[i].price) * cart[i].qty;
+    var total = subtotal + Number(settings.deliveryFee || 0);
 
     var newOrder = {
       id: String(Date.now()),
@@ -396,6 +448,7 @@
       customerPhone: customerPhone,
       customerAddress: customerAddress,
       items: cart,
+      deliveryFee: Number(settings.deliveryFee || 0),
       total: total,
       createdAt: Date.now()
     };
@@ -418,9 +471,10 @@
     document.getElementById("customerPhone").value = "";
     document.getElementById("customerAddress").value = "";
     alert("আপনার অর্ডারটি সফলভাবে গ্রহণ করা হয়েছে।");
-    switchTab("orders");
+    navigateTo("orders", false);
   });
 
+  applySettingsToUI();
   updateUserUI();
   renderProducts();
   renderCart();
