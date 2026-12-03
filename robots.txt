@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://grambanglafoods.github.io/grambanglafoods/sitemap.xml
