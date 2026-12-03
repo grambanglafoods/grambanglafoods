@@ -8,8 +8,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
 </head>
-<body>
-  <div class="top-strip">সাপাহার, নওগাঁ থেকে সরাসরি খাঁটি ও প্রাকৃতিক ঘরের বাজার পণ্য</div>
+<body id="top">
+  <div id="topStrip" class="top-strip">সাপাহার, নওগাঁ থেকে সরাসরি খাঁটি ও প্রাকৃতিক ঘরের বাজার পণ্য</div>
 
   <header>
     <div class="header-wrap">
@@ -28,16 +28,17 @@
       </div>
 
       <div id="dotsMenu" class="dots-menu">
-        <button type="button" data-tab="shop">🛒 পণ্যসমূহ (ঘরের বাজার)</button>
-        <button type="button" data-tab="cart">🧺 কার্ট ও অর্ডার</button>
-        <button type="button" data-tab="orders">📦 অর্ডারসমূহ</button>
-        <button type="button" data-tab="account">🔐 সাইন আপ / সাইন ইন</button>
-        <button type="button" data-tab="admin">➕ নতুন পণ্য যোগ ও ডিলিট</button>
+        <button type="button" data-go="shop">🛒 পণ্যসমূহ (ঘরের বাজার)</button>
+        <button type="button" data-go="cart">🧺 কার্ট ও অর্ডার</button>
+        <button type="button" data-go="orders">📦 অর্ডারসমূহ</button>
+        <button type="button" data-go="account">🔐 সাইন আপ / সাইন ইন</button>
+        <button type="button" data-go="admin">➕ নতুন পণ্য যোগ ও ডিলিট</button>
+        <button type="button" data-go="settings">⚙️ সেটিংস</button>
       </div>
     </div>
   </header>
 
-  <div class="container">
+  <div class="container" id="mainWorkspace">
     <div class="hero">
       <div>
         <h2>সাপাহার, নওগাঁর খাঁটি খাদ্যপণ্য এখন এক ক্লিকে</h2>
@@ -47,11 +48,12 @@
     </div>
 
     <div id="navTabs" class="nav-tabs">
-      <button type="button" class="nav-tab active" data-tab="shop">পণ্যসমূহ</button>
-      <button type="button" class="nav-tab" data-tab="cart">কার্ট (<span id="cartCount">0</span>)</button>
-      <button type="button" class="nav-tab" data-tab="orders">অর্ডারসমূহ</button>
-      <button type="button" class="nav-tab" data-tab="account">সাইন আপ / সাইন ইন</button>
-      <button type="button" class="nav-tab" data-tab="admin">পণ্য যোগ ও ডিলিট</button>
+      <button type="button" class="nav-tab active" data-go="shop">পণ্যসমূহ</button>
+      <button type="button" class="nav-tab" data-go="cart">কার্ট (<span id="cartCount">0</span>)</button>
+      <button type="button" class="nav-tab" data-go="orders">অর্ডারসমূহ</button>
+      <button type="button" class="nav-tab" data-go="account">সাইন আপ / সাইন ইন</button>
+      <button type="button" class="nav-tab" data-go="admin">পণ্য যোগ ও ডিলিট</button>
+      <button type="button" class="nav-tab" data-go="settings">সেটিংস</button>
     </div>
 
     <!-- Shop Tab -->
@@ -74,7 +76,9 @@
       <div class="card">
         <h3>আপনার কার্ট</h3>
         <div id="cartItems"></div>
-        <div id="cartTotal" class="price">মোট: ৳0</div>
+        <div id="cartSubtotal" class="sub-summary">সাবটোটাল: ৳0</div>
+        <div id="cartDelivery" class="sub-summary">ডেলিভারি চার্জ: ৳0</div>
+        <div id="cartTotal" class="price">সর্বমোট: ৳0</div>
         <div class="form-row">
           <input id="customerName" type="text" placeholder="গ্রাহকের নাম" />
           <input id="customerPhone" type="tel" placeholder="মোবাইল নম্বর" />
@@ -158,6 +162,43 @@
       </div>
     </section>
 
+    <!-- Settings Tab -->
+    <section id="tab-settings" class="panel">
+      <div class="card settings-card">
+        <h3>ওয়েবসাইট ও যোগাযোগ সেটিংস</h3>
+        <p class="helper-text">এখান থেকে যোগাযোগ নম্বর, জিমেইল, ডেলিভারি চার্জ ও নোটিস বার আপডেট করতে পারবেন।</p>
+
+        <form id="settingsForm" class="form-row">
+          <label class="field-label">টপ নোটিস বার্তা
+            <input id="setNotice" type="text" placeholder="উপরের ঘোষণা বার্তা" />
+          </label>
+          <label class="field-label">ডেলিভারি চার্জ (৳)
+            <input id="setDelivery" type="number" min="0" step="1" placeholder="0" />
+          </label>
+          <label class="field-label">যোগাযোগ নম্বর ১
+            <input id="setPhone1" type="text" placeholder="01700-000001" />
+          </label>
+          <label class="field-label">যোগাযোগ নম্বর ২
+            <input id="setPhone2" type="text" placeholder="01700-000002" />
+          </label>
+          <label class="field-label">যোগাযোগ নম্বর ৩
+            <input id="setPhone3" type="text" placeholder="01700-000003" />
+          </label>
+          <label class="field-label">ফাউন্ডার জিমেইল
+            <input id="setEmail" type="email" placeholder="grambanglafoods@gmail.com" />
+          </label>
+          <label class="field-label">ফাউন্ডারের নাম
+            <input id="setFounder" type="text" placeholder="SAD" />
+          </label>
+
+          <div class="settings-actions">
+            <button type="submit" class="btn-primary">সেটিংস সেভ করুন</button>
+            <button type="button" id="resetDefaultProductsBtn" class="btn-outline">ডিফল্ট পণ্য রিস্টোর</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
     <div class="trust-grid">
       <div class="trust-item"><strong>১০০% খাঁটি পণ্য</strong><br/><span>সাপাহার ও নওগাঁর বিশ্বস্ত উৎস থেকে সংগৃহীত</span></div>
       <div class="trust-item"><strong>সহজ ক্যাশ অন ডেলিভারি</strong><br/><span>পণ্য হাতে পেয়ে মূল্য পরিশোধের সুবিধা</span></div>
@@ -165,12 +206,12 @@
     </div>
   </div>
 
-  <footer>
+  <footer id="siteFooter">
     <div class="footer-grid">
       <div>
         <h4>GramBangla Foods</h4>
         <p>ঘরের বাজার • Sapaghar, Naogaon, Rajshahi, Bangladesh</p>
-        <p>গ্রামীণ ঐতিহ্য ও বিশুদ্ধ খাদ্যপণ্যের নির্ভরযোগ্য অনলাইন বাজার।</p>
+        <p>খাঁটি গুড়, আম, চাল, ডাল ও মসলার বিশ্বস্ত ঘরের বাজার।</p>
       </div>
       <div>
         <h4>যোগাযোগ (৩ জন)</h4>
@@ -182,17 +223,18 @@
         </ul>
       </div>
       <div>
-        <h4>মেনু</h4>
+        <h4>দ্রুত লিংক ও নীতিমালা</h4>
         <ul>
-          <li><a href="#" data-tab-link="shop">পণ্যসমূহ</a></li>
-          <li><a href="#" data-tab-link="cart">কার্ট ও অর্ডার</a></li>
-          <li><a href="#" data-tab-link="account">সাইন আপ / সাইন ইন</a></li>
+          <li><a href="#mainWorkspace" data-go="shop">পণ্যসমূহ</a></li>
+          <li><a href="#mainWorkspace" data-go="cart">কার্ট ও অর্ডার</a></li>
+          <li><a href="#mainWorkspace" data-go="account">সাইন আপ / সাইন ইন</a></li>
+          <li><a href="#mainWorkspace" data-go="settings">সেটিংস</a></li>
         </ul>
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© <span id="year"></span> GramBangla Foods. সর্বস্বত্ব সংরক্ষিত।</span>
-      <span>Founder: <span class="sad-tag">SAD</span></span>
+      <span>© <span id="year"></span> GramBangla Foods. ক্যাশ অন ডেলিভারি ও মানসম্মত সেবার অঙ্গীকার।</span>
+      <span>Founder: <span id="footerFounder" class="sad-tag">SAD</span></span>
     </div>
   </footer>
 
