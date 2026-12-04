@@ -31,6 +31,7 @@
 
   <link rel="stylesheet" href="style.css" />
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
 </head>
 <body id="top">
@@ -50,11 +51,12 @@
   <!-- Sticky Main Header -->
   <header class="main-header">
     <div class="header-wrap">
-      <button type="button" id="menuToggleBtn" class="icon-btn" aria-label="মেনু">☰</button>
+      <!-- Left Menu Button -->
+      <button type="button" id="leftMenuBtn" class="icon-btn" aria-label="নেভিগেশন মেনু">☰</button>
 
       <a href="#top" class="brand-logo" data-go="home">
         <span class="leaf-mark">🍃</span>
-        <span>গ্রামবাংলা</span>
+        <span>গ্রামবাংলা ফুডস</span>
       </a>
 
       <div class="header-search">
@@ -64,41 +66,59 @@
 
       <div class="header-actions">
         <button type="button" id="themeToggleBtn" class="icon-btn" aria-label="থিম বদলান">🌙</button>
-        <button type="button" id="headerCartBtn" class="cart-btn" data-go="cart">
+        <button type="button" id="headerCartBtn" class="cart-btn" data-go="cart" aria-label="কার্ট">
           🧺
           <span id="cartCount" class="cart-badge">0</span>
         </button>
-        <button type="button" id="dotsBtn" class="icon-btn" aria-label="আরও অপশন">⋮</button>
+        <!-- Right Menu Button -->
+        <button type="button" id="rightMenuBtn" class="icon-btn" aria-label="অ্যাকাউন্ট ও মেনু">⋮</button>
       </div>
 
-      <!-- Drawer / Dropdown Menu -->
-      <div id="dotsMenu" class="dots-menu">
+      <!-- Left Dropdown Menu -->
+      <div id="leftMenu" class="side-dropdown left-dropdown">
+        <div class="menu-meta">
+          <strong>নেভিগেশন</strong>
+          <span class="status-pill">সাপাহার, নওগাঁ</span>
+        </div>
+        <button type="button" data-go="home">🏠 হোম ও পণ্যসমূহ</button>
+        <button type="button" data-go="cart">🧺 কার্ট ও চেকআউট</button>
+        <button type="button" data-go="orders">📦 আমার অর্ডারসমূহ</button>
+        <button type="button" id="scrollFooterBtn">📞 যোগাযোগ ও ঠিকানা</button>
+        <button type="button" id="resetCatMenuBtn">🧺 সব ক্যাটাগরি দেখুন</button>
+      </div>
+
+      <!-- Right Dropdown Menu (Account & Admin Only When Logged In as Admin) -->
+      <div id="rightMenu" class="side-dropdown right-dropdown">
         <div class="menu-meta">
           <strong id="userChip">অতিথি</strong>
           <span id="dbStatus" class="status-pill">Connecting...</span>
         </div>
-        <button type="button" data-go="home">🏠 হোম</button>
-        <button type="button" data-go="cart">🧺 কার্ট ও অর্ডার</button>
-        <button type="button" data-go="orders">📦 অর্ডারসমূহ</button>
         <button type="button" data-go="account">🔐 সাইন আপ / সাইন ইন</button>
-        <button type="button" data-go="admin">➕ পণ্য যোগ ও ডিলিট (অ্যাডমিন)</button>
-        <button type="button" data-go="settings">⚙️ সেটিংস</button>
+        <button type="button" data-go="orders">📋 অর্ডার স্ট্যাটাস</button>
+        <button type="button" id="adminMenuBtn" data-go="admin" style="display: none;">
+          🛠️ অ্যাডমিন প্যানেল <span id="newOrderMenuBadge" class="alert-dot" style="display: none;">!</span>
+        </button>
+        <button type="button" id="menuLogoutBtn" style="display: none;">🚪 সাইন আউট</button>
       </div>
     </div>
   </header>
 
   <main class="container" id="mainWorkspace">
-    <!-- Hero Banner -->
+    <!-- Hero Banner with Village Scenery -->
     <section id="tab-home" class="panel active">
       <div class="hero-card">
         <div class="hero-overlay">
+          <span class="hero-badge">🌾 গ্রামবাংলার খাঁটি সম্ভার</span>
           <h2>গ্রামবাংলা ফুডস</h2>
-          <p>সাপাহার, নওগাঁর খাঁটি গ্রাম থেকে সংগৃহীত মানসম্মত খাদ্যপণ্য</p>
-          <span class="location-pill">📍 সাপাহার, নওগাঁ</span>
+          <p>সবুজ গ্রামবাংলার সাপাহার, নওগাঁ থেকে সংগৃহীত ১০০% প্রাকৃতিক ও মানসম্মত খাদ্যপণ্য—সরাসরি আপনার দোরগোড়ায়</p>
+          <div class="hero-tags">
+            <span class="location-pill">📍 সাপাহার, নওগাঁ</span>
+            <span class="location-pill">✅ ১০০% খাঁটি ও প্রাকৃতিক</span>
+          </div>
         </div>
       </div>
 
-      <!-- Category Grid (8 Categories from Screenshot) -->
+      <!-- Category Grid -->
       <div class="section-head">
         <h3 class="section-title">পণ্য ক্যাটাগরি</h3>
         <button type="button" id="resetCatBtn" class="link-btn">সব দেখুন</button>
@@ -146,7 +166,7 @@
       <!-- Products Section -->
       <div class="section-head" style="margin-top: 22px;">
         <h3 id="productsHeading" class="section-title">আমাদের পণ্যসমূহ</h3>
-        <button type="button" id="openAdminTopBtn" class="btn-add-pill">+ পণ্য যোগ করুন</button>
+        <span class="helper-inline">অর্ডার করতে অ্যাকাউন্টে লগইন করুন</span>
       </div>
 
       <div id="productList" class="product-grid"></div>
@@ -159,6 +179,15 @@
           <h3 class="section-title">আপনার কার্ট ও অর্ডার</h3>
           <button type="button" class="btn-outline" data-go="home">← কেনাকাটা চালিয়ে যান</button>
         </div>
+
+        <div id="authRequiredNotice" class="auth-notice-box" style="display: none;">
+          <div>
+            <strong>অর্ডার সম্পন্ন করতে অ্যাকাউন্ট প্রয়োজন!</strong>
+            <p class="helper-text" style="margin: 4px 0 0;">আপনি পণ্য দেখতে পারবেন, কিন্তু অর্ডার কনফার্ম করতে হলে আগে সাইন আপ বা সাইন ইন করুন।</p>
+          </div>
+          <button type="button" class="btn-primary" data-go="account">সাইন ইন / সাইন আপ</button>
+        </div>
+
         <div id="cartItems"></div>
         <div id="cartSubtotal" class="sub-line">সাবটোটাল: ৳0</div>
         <div id="cartDelivery" class="sub-line">ডেলিভারি চার্জ: ৳0</div>
@@ -173,11 +202,11 @@
       </div>
     </section>
 
-    <!-- Orders Tab -->
+    <!-- Orders Tab (Customer Own Orders) -->
     <section id="tab-orders" class="panel">
       <div class="card">
         <div class="section-head">
-          <h3 class="section-title">সর্বশেষ অর্ডারসমূহ</h3>
+          <h3 class="section-title">অর্ডারসমূহ</h3>
           <button type="button" class="btn-outline" data-go="home">হোমে ফিরুন</button>
         </div>
         <div id="orderList"></div>
@@ -198,7 +227,7 @@
           <h3>নতুন অ্যাকাউন্ট (সাইন আপ)</h3>
           <input id="signupName" type="text" placeholder="আপনার নাম" required />
           <input id="signupContact" type="text" placeholder="জিমেইল অথবা মোবাইল নম্বর" required />
-          <input id="signupPassword" type="password" placeholder="পাসওয়ার্ড দিন" required />
+          <input id="signupPassword" type="password" placeholder="পাসওয়ার্ড দিন (কমপক্ষে ৬ অক্ষর)" required />
           <button type="submit" class="btn-primary">সাইন আপ করুন</button>
         </form>
 
@@ -211,25 +240,39 @@
       </div>
     </section>
 
-    <!-- Admin Tab (Owner Only via PIN) -->
+    <!-- Admin Only Tab (Visible Only When Logged In as Admin Email) -->
     <section id="tab-admin" class="panel">
-      <div id="adminLockBox" class="card auth-box">
-        <h3>অ্যাডমিন প্রবেশ (শুধুমাত্র মালিকের জন্য)</h3>
-        <p class="helper-text">অন্য কেউ যেন পণ্য যোগ বা ডিলিট করতে না পারে, তাই অ্যাডমিন পিন দিয়ে প্রবেশ করুন।</p>
-        <form id="adminUnlockForm" class="form-row">
-          <input id="adminPinInput" type="password" placeholder="অ্যাডমিন পিন দিন (ডিফল্ট: 2030)" required />
-          <button type="submit" class="btn-primary">অ্যাডমিন প্যানেল খুলুন</button>
-        </form>
+      <div id="adminAccessDenied" class="card auth-box" style="display: none;">
+        <h3>অ্যাক্সেস সীমাবদ্ধ</h3>
+        <p class="helper-text">শুধুমাত্র অনুমোদিত অ্যাডমিন অ্যাকাউন্ট দিয়ে লগইন করলে এই প্যানেল দেখা যাবে।</p>
+        <button type="button" class="btn-primary" data-go="account">অ্যাডমিন লগইনে যান</button>
       </div>
 
       <div id="adminPanelContent" style="display: none;">
+        <!-- New Orders Alert Banner -->
+        <div id="newOrderBanner" class="new-order-banner" style="display: none;">
+          <div>
+            <strong>🔔 নতুন অর্ডার এসেছে!</strong>
+            <span id="newOrderSummaryText">নতুন কাস্টমার অর্ডার জমা দিয়েছেন। নিচে বিস্তারিত দেখুন।</span>
+          </div>
+          <button type="button" id="markOrdersSeenBtn" class="btn-accent">দেখেছি (Clear Alert)</button>
+        </div>
+
+        <!-- Incoming Orders Management Section -->
+        <div class="card" style="margin-bottom: 16px;">
+          <div class="section-head">
+            <h3>📥 কাস্টমার অর্ডারসমূহ <span id="adminOrderBadge" class="count-pill">0</span></h3>
+          </div>
+          <div id="adminOrderList"></div>
+        </div>
+
+        <!-- Add Product Section -->
         <div class="card" style="margin-bottom: 16px;">
           <div class="section-head">
             <h3>নতুন পণ্য যোগ করুন</h3>
-            <button type="button" id="lockAdminBtn" class="btn-outline">লক করুন</button>
           </div>
           <p class="helper-text">
-            ছবির লিংক দেওয়ার প্রয়োজন নেই—পণ্যের নাম, ক্যাটাগরি, পরিমাণ ও দাম দিয়ে পোস্ট করুন।
+            পণ্যের নাম, ক্যাটাগরি, পরিমাণ ও দাম দিয়ে পোস্ট করুন।
           </p>
           <form id="addProductForm" class="form-row">
             <select id="prodName">
@@ -261,55 +304,16 @@
           </form>
         </div>
 
+        <!-- Manage / Delete Products Section -->
         <div class="card">
           <h3>পণ্য ডিলিট / পরিচালনা</h3>
           <div id="adminProductList"></div>
         </div>
       </div>
     </section>
-
-    <!-- Settings Tab -->
-    <section id="tab-settings" class="panel">
-      <div class="card settings-card">
-        <h3>ওয়েবসাইট ও যোগাযোগ সেটিংস</h3>
-        <p class="helper-text">যোগাযোগ নম্বর, জিমেইল, ফাউন্ডারের নাম, ডেলিভারি চার্জ ও অ্যাডমিন পিন আপডেট করুন।</p>
-
-        <form id="settingsForm" class="form-row">
-          <label class="field-label">টপ নোটিস বার্তা
-            <input id="setNotice" type="text" />
-          </label>
-          <label class="field-label">ডেলিভারি চার্জ (৳)
-            <input id="setDelivery" type="number" min="0" step="1" />
-          </label>
-          <label class="field-label">যোগাযোগ নম্বর ১
-            <input id="setPhone1" type="text" />
-          </label>
-          <label class="field-label">যোগাযোগ নম্বর ২
-            <input id="setPhone2" type="text" />
-          </label>
-          <label class="field-label">যোগাযোগ নম্বর ৩
-            <input id="setPhone3" type="text" />
-          </label>
-          <label class="field-label">ফাউন্ডার জিমেইল
-            <input id="setEmail" type="email" />
-          </label>
-          <label class="field-label">ফাউন্ডারের নাম
-            <input id="setFounder" type="text" />
-          </label>
-          <label class="field-label">নতুন অ্যাডমিন পিন (শুধু আপনার জন্য)
-            <input id="setAdminPin" type="text" />
-          </label>
-
-          <div class="settings-actions">
-            <button type="submit" class="btn-primary">সেটিংস সেভ করুন</button>
-            <button type="button" id="resetDefaultProductsBtn" class="btn-outline">ডিফল্ট পণ্য রিস্টোর</button>
-          </div>
-        </form>
-      </div>
-    </section>
   </main>
 
-  <!-- Dark Navy Footer Matching Screenshot -->
+  <!-- Professional Dark Navy Footer -->
   <footer id="siteFooter">
     <div class="footer-brand-block">
       <h3>গ্রামবাংলা ফুডস</h3>
@@ -333,8 +337,8 @@
         <ul>
           <li><a href="#mainWorkspace" data-go="home">হোম ও পণ্যসমূহ</a></li>
           <li><a href="#mainWorkspace" data-go="cart">কার্ট ও অর্ডার</a></li>
+          <li><a href="#mainWorkspace" data-go="orders">অর্ডার স্ট্যাটাস</a></li>
           <li><a href="#mainWorkspace" data-go="account">সাইন আপ / সাইন ইন</a></li>
-          <li><a href="#mainWorkspace" data-go="settings">সেটিংস</a></li>
         </ul>
       </div>
     </div>
@@ -344,19 +348,19 @@
     </div>
   </footer>
 
-  <!-- Mobile Bottom Navigation Bar (Home / Menu / Add Product / Call) -->
+  <!-- Mobile Bottom Navigation Bar -->
   <nav class="bottom-nav" aria-label="নিচের মেনু">
     <button type="button" class="bottom-item active" data-go="home">
       <span>🏠</span>
       <span>হোম</span>
     </button>
-    <button type="button" id="bottomMenuBtn" class="bottom-item">
-      <span>☰</span>
-      <span>মেনু</span>
+    <button type="button" class="bottom-item" data-go="cart">
+      <span>🧺</span>
+      <span>কার্ট</span>
     </button>
-    <button type="button" class="bottom-item" data-go="admin">
-      <span>⊕</span>
-      <span>অ্যাড পণ্য</span>
+    <button type="button" class="bottom-item" data-go="orders">
+      <span>📦</span>
+      <span>অর্ডার</span>
     </button>
     <a id="bottomCallLink" href="tel:+8801799013270" class="bottom-item">
       <span>📞</span>
